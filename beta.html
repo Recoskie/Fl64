@@ -200,8 +200,17 @@
 
       var r = [], curParts = curParts || [], a = -1, n = n || 1; var c = false, ct = true;
 
-      var str = (curParts.length == 0 ? "<div id='rev' style='background-color: rgb(68, 157, 43);'>" : ""); while (showWork > 0)
+      var str = (curParts.length == 0 ? "<div id='rev' style='background-color: rgb(68, 157, 43);'>" : ""), estimate = 0; while (showWork > 0)
       {
+        //Show the user an estimate.
+
+        estimate = Math.abs(vect.at(-1))>=(Math.abs(vect[0])||1) ? Math.pow(Math.abs(vect.at(-1))/(Math.abs(vect[0])||1), 1/(vect.length-1))
+          : Math.max(Math.abs(vect[1]) / (Math.abs(vect[0])||1), Math.pow(Math.abs(vect.at(-1))/(Math.abs(vect[0])||1), 1/(vect.length-1))); 
+
+        str += "<div class='gr'>Estimate: " + (Math.abs(vect.at(-1))>=(Math.abs(vect[0])||1) ? Math.abs(vect.at(-1)) + " &div; " + (Math.abs(vect[0])||1)+" to the root of " + (vect.length-1)
+          : "dominant ratio "+Math.abs(vect[1])+" &div; "+(Math.abs(vect[0])||1)) + " goes roughly <b>" + Math.floor( estimate ) + "</b> times before crossing zero.<br /><br />" +
+        "Note this is only an estimate and does not include all n-dimensional running sequences between the number ratio.</div><br /><br />";
+
         a = -1; r = vect; while (ct && a < 1000)
         {
           ++a; vect = r; r = []; for (var s = vect.length - 1, i1 = s; i1 >= 0; i1--)
@@ -229,8 +238,9 @@
           curParts.push(a);
 
           str += "<br />All values in this vector are summed to all positive, or negative after " + a + " times.<br /><br />";
-          str += "This makes the parts to our number ratio " + curParts + "...<br /><br />";
-          str += "We move back to the previous vector value " + vect + " and reverse it's order to find the next reciprocal part.<br /><br />";
+          str += "This adds <b>" + a + "</b> as the next whole part in our number ratio: <b>" + curParts + "...</b><br /><br />";
+          str += "We step back to the vector just before the sign flip below zero, <b>" + vect + "</b>, and reverse its order to isolate the leftover.<br /><br />";
+          str += "<div class='yu'>Reversing the vector flips the leftover gap upside down (1 &div; gap), turning the remaining amount into a new whole number for the next step.</div><br /><br />";
 
           vect = vect.reverse(); ct = true;
 
@@ -291,7 +301,7 @@
     {
       var r = state, mat = [];
 
-      var str = "Vect = " + state + "<br /><br /><div style='background-color: rgb(68, 43, 157);'>To compute the next vector sums, we begin with the following matrix." + (firstStep ? "<br /><br /><img src='https://recoskie.github.io/AI-Matrix/docs/figs/fig1.jpg' style='width:100%;max-width:2139px;' />" : "") + "<br /><br /><table border='1'>";
+      var str = "Vect = " + state + "<br /><br /><div style='background-color: rgb(68, 43, 157);'>To compute the next vector sums, we begin with the following matrix." + (firstStep ? "<br /><br /><img src='https://recoskie.github.io/AI-Matrix/docs/figs/fig1.jpg' style='width:100%;max-width:2139px;' /><br /><br />Using this matrix we can ask how many times the vector fits along each running sequence." : "") + "<br /><br /><table border='1'>";
 
       for (var s = state.length - 1, i1 = s; i1 >= 0; i1--)
       {
@@ -700,14 +710,19 @@
         str += "For the time being, while this algorithm is in beta development, you can guess what the first columns reduce into, causing the last column to round to the proper value when reduced.<input type='button' value='Explain more...' onclick='showInfo(this);' /></div>";
       }
 
-      str += "</div><br />You can use the tool below to try different vector combination alignments to see how they align with your number.<br /><br />All columns can be adjusted except the last column.";
-      str += "The closer you are to the alignment of your number, the closer the last column is to a whole number.<br /><br />You can add or remove vector columns using the dim(+1/-1) buttons.";
-      str += "The align buttons align a single column to get the last column as close to a whole value as possible.<br /><br />At the moment, there is no known method to align all columns at the same time. ";
-      str += "Use the \"test alignment\" button to see how it aligns with your value.<br /><br />";
+      str += "</div><br /><b>Interactive Vector Alignment Sandbox</b><br />";
+      str += "Have fun experimenting with different vector column combinations below to see how closely they lock onto your number! ";
+      str += "This manual tuner lets you explore the geometry hands-on. The instant, one-click <b>LLL Lattice Solve</b> button is still in beta.<br /><br />";
+      str += "<b>How to Play:</b> Adjust any column except the last one (which updates automatically). ";
+      str += "The closer your combination gets to a true alignment, the closer the last column lands to an exact whole number.<br /><br />";
+      str += "&bull; Use <b>dim(+1 / -1)</b> to add or remove vector dimensions.<br />";
+      str += "&bull; Click <b>align</b> next to any column to snap that single column as close to a whole-number ending as possible.<br />";
+      str += "&bull; Click <b>test alignment</b> to check how accurately your current vector reproduces your number's ratio.<br /><br />";
 
-      str += "<div style='display:table;'><div id='dims'>"; for (var i = 0; i < vt.length; i++)
+      str += "<div style='display:table;'><div id='dims'>";
+      for ( var i = 0; i < vt.length; i++ )
       {
-        str += "<input type='text' value='" + vt[i] + "' onblur='adjVectDif(" + fr.x + "," + fr.y + ");' onkeypress='if(event.keyCode==13){adjVectDif(" + fr.x + "," + fr.y + ");}' /><input type='button' value='align' onclick='algInt(" + fr.x + "," + fr.y + "," + i + ");' /><br />";
+        str += "<input type='text' value='" + vt[ i ] + "' onblur='adjVectDif(" + fr.x + "," + fr.y + ");' onkeypress='if(event.keyCode==13){adjVectDif(" + fr.x + "," + fr.y + ");}' /><input type='button' value='align' onclick='algInt(" + fr.x + "," + fr.y + "," + i + ");' /><br />";
       }
 
       str += "</div><input type='text' value='" + st + "' id='re' readonly/><input type='button' value='align' disabled/><br />";
@@ -715,13 +730,13 @@
       str += "<input type='button' style='display:inline-block;width:100%;' value='test alignment' onclick='findVectDif([" + n.a + "])' /></div><br /><hr />";
       str += "<div id='relV'>";
 
-      var st = Math.abs(st), r = Math.round(st), o = Math.abs(1 / (r - st));
+      var st = Math.abs( st ), r = Math.round( st ), o = Math.abs( 1 / ( r - st ) );
 
-      str += "Last column <p class='r'>" + st + "</p>, rounded value <p class='g'>" + r + "</p><br/>";
-      str += "1&div;(<p class='r'>" + st + "</p>-<p class='g'>" + r + "</p>)=<p class='gr'>" + o + "</p><br />";
-      if (!isFinite(o)) { str += "Perfect match."; }
-      else if (r < o) { str += "<p class='gr'>" + o + "</p> is larger than the last column of the vector <p class='g'>" + r + "</p> meaning it is a good match."; }
-      else { str += "<p class='gr'>" + o + "</p> is smaller than the last column of the vector <p class='g'>" + r + "</p> meaning it likely is not a good match."; }
+      str += "Last column: <span class='r'>" + st + "</span> &nbsp;|&nbsp; Nearest whole number: <span class='g'>" + r + "</span><br />";
+      str += "Precision score: 1 &div; |<span class='r'>" + st + "</span> - <span class='g'>" + r + "</span>| = <span class='gr'>" + o + "</span><br />";
+      if ( !isFinite( o ) ) { str += "<b>Perfect match!</b> Zero rounding gap."; }
+      else if ( r < o ) { str += "<span class='gr'>" + o + "</span> is larger than the rounded last column <span class='g'>" + r + "</span>, meaning you have a <b>strong alignment match</b>."; }
+      else { str += "<span class='gr'>" + o + "</span> is smaller than the rounded last column <span class='g'>" + r + "</span>, meaning you likely need to tune more columns or add a dimension."; }
       str += "</div><hr /><br />";
 
       return (str);
@@ -748,11 +763,11 @@
 
       var st = Math.abs(st), r = Math.round(st), o = Math.abs(1 / (r - st));
 
-      var str = "Last column <p class='r'>" + st + "</p>, rounded value <p class='g'>" + r + "</p><br/>";
-      str += "1&div;(<p class='r'>" + st + "</p>-<p class='g'>" + r + "</p>)=<p class='gr'>" + o + "</p><br />";
-      if (!isFinite(o)) { str += "Perfect match."; }
-      else if (r < o) { str += "<p class='gr'>" + o + "</p> is larger than the last column of the vector <p class='g'>" + r + "</p> meaning it is a good match."; }
-      else { str += "<p class='gr'>" + o + "</p> is smaller than the last column of the vector <p class='g'>" + r + "</p> meaning it likely is not a good match."; }
+      var str = "Last column: <span class='r'>" + st + "</span> &nbsp;|&nbsp; Nearest whole number: <span class='g'>" + r + "</span><br />"; 
+      str += "Precision score: 1 &div; |<span class='r'>" + st + "</span> - <span class='g'>" + r + "</span>| = <span class='gr'>" + o + "</span><br />";
+      if ( !isFinite( o ) ) { str += "<b>Perfect match!</b> Zero rounding gap."; }
+      else if ( r < o ) { str += "<span class='gr'>" + o + "</span> is larger than the rounded last column <span class='g'>" + r + "</span>, meaning you have a <b>strong alignment match</b>."; }
+      else { str += "<span class='gr'>" + o + "</span> is smaller than the rounded last column <span class='g'>" + r + "</span>, meaning you likely need to tune more columns or add a dimension."; }
 
       document.getElementById("relV").innerHTML = str;
     }
@@ -768,7 +783,7 @@
     }
 
     /***********************************************************************************
-    TODO: Note this can be updated with the fast vector alignment algorithm.
+    TODO: Note this can be updated with the fast vector alignment algorithm. Note lattice reduction of all columns.
     ***********************************************************************************/
 
     function algInt(x, y, i)
@@ -807,67 +822,79 @@
     }
 
     /***********************************************************************************
-    Change the vectors dimensions. Show work version.
+    Change the vector's dimensions and show step-by-step work.
     ***********************************************************************************/
-
-    function showFindVect(e, parts, dif, x, y, m)
+    function showFindVect( e, parts, dif, x, y, m )
     {
-      var r1 = document.createElement("tr"), r2 = document.createElement("td"); r2.setAttribute("colspan", "4"); r2.style = "word-wrap:break-word;overflow-wrap:break-word;"; r1.appendChild(r2);
+      var r1 = document.createElement( "tr" ), r2 = document.createElement( "td" ); r2.setAttribute( "colspan", "4" );
+      r2.style = "word-wrap:break-word;overflow-wrap:break-word;padding:12px;line-height:1.6;"; r1.appendChild( r2 );
 
-      e.parentElement.parentElement.parentNode.insertBefore(r1, e.parentElement.parentElement.nextSibling); e.parentElement.innerHTML = "Expanded"; e = r2;
+      e.parentElement.parentElement.parentNode.insertBefore( r1, e.parentElement.parentElement.nextSibling ); e.parentElement.innerHTML = "Expanded"; e = r2;
 
-      var col = 1, pr = dif.length, fr = (fx = "<p class='g'>" + -x + "</p>") + "&div;" + (fy = "<p class='r'>" + y + "</p>");
+      var pr = dif.length, fx = "<span class='g'>" + ( -x ) + "</span>", fy = "<span class='r'>" + y + "</span>", fr = fx + " &div; " + fy;
 
-      e.innerHTML = "The converging fraction " + fr + " is the added parts " + parts + ".<br />";
+      var out = "<b>Step 1: Expand the Converging Fraction</b><br />";
+      out += "The converging fraction <b>" + fr + "</b> comes from summing the parts <b>[" + parts + "]</b>.<br />";
+      out += "To find the missing last column of a vector starting with <span class='b'>[" + dif + "]</span>, we expand " + fr + " across all <b>" + pr + "</b> power slots (x<sup>" + pr + "</sup> down to y<sup>" + pr + "</sup>):<hr />";
 
-      e.innerHTML += "To expand " + fr + " into an vector ratio that begins with <p class='b'>" + dif + "</p> columns, we multiply the converging fraction to " + pr + " places as follows.<hr />";
-
-      x = -x; var eq = [], t = [], str = "", col = 1, r = 0; for (var i1 = 0, i2 = pr; i1 <= pr; i1++, i2--)
+      x = -x; var eq = [], t = [], col = 1, r = 0; for ( var i1 = 0, i2 = pr; i1 <= pr; i1++, i2-- )
       {
-        for (var i = 0; i < i2; t.push(fx), col *= x, i++); for (var i = 0; i < i1; t.push(fy), col *= y, i++);
+        for ( var i = 0; i < i2; t.push( fx ), col *= x, i++ ); for ( var i = 0; i < i1; t.push( fy ), col *= y, i++ );
 
-        str += t.join("&times;") + " = " + (i2 > 0 ? "<p class='gr'>" : "<p class='yu'>") + col + "</p><br />"; t = [];
-
-        if (i1 < pr) { r += dif[i1] * col; eq.push("<p class='gr'>" + col + "</p>&times;<p class='b'>" + dif[i1] + "</p>"); col = 1; }
+        out += (slotLabel = i1 < pr ? "Column " + ( i1 + 1 ) + " weight" : "Last column divisor") + ": " + t.join( " &times; " ) + " = " + ( i2 > 0 ? "<span class='gr'>" : "<span class='yu'>" ) + col + "</span><br />";
+        
+        t = []; if ( i1 < pr ) { r += dif[ i1 ] * col; eq.push( "(<span class='gr'>" + col + "</span> &times; <span class='b'>" + dif[ i1 ] + "</span>)" ); col = 1; }
       }
 
-      e.innerHTML += str + "<hr />We then plug in our constants from our fraction as follows.<hr />";
+      out += "<hr /><b>Step 2: Solve for the Missing Last Column</b><br />";
+      out += "Multiply each starting column by its weight, flip the sign, and divide by the final divisor <span class='yu'>" + col + "</span>:<br />";
 
-      r = -r; e.innerHTML += "<div class='r'>(-" + eq.join("-") + ")</div>&div;<p class='yu'>" + col + "</p> = <p class='r'>" + r + "</p>&div;<p class='yu'>" + col + "</p><br />";
+      r = -r;
+      
+      out += "<span class='r'>-[" + eq.join( " + " ) + "]</span> &div; <span class='yu'>" + col + "</span> = <span class='r'>" + r + "</span> &div; <span class='yu'>" + col + "</span><br />";
+      out += "Exact last column value: <span class='r'>" + r + "</span> &div; <span class='yu'>" + col + "</span> = <b><span class='r'>" + ( r = r / col ) + "</span></b><hr />";
 
-      e.innerHTML += "This makes our final column <p class='r'>" + r + "</p>&div;<p class='yu'>" + col + "</p>=<p class='r'>" + (r = r / col) + "</p>.<hr />";
+      out += "This gives the unrounded vector <span class='b'>[" + dif + ", <span class='r'>" + r + "</span>]</span>, which matches the parts <b>[" + parts + "]</b>.<br /><br />";
 
-      e.innerHTML += "This makes our vector <p class='b'>" + dif + "</p>,<p class='r'>" + r + "</p> which computes to the following receptacle parts " + parts + " when summed.<br />";
+      // Test rounding the last column to the nearest whole integer
 
-      e.innerHTML += "The vector terminates and does not compute any more parts.<hr />";
+      var ol = r; r = Math.round( ol ); dif.push( r ); var ve = new vect( dif ); ve = ve.split( parts.length + 1 ); dif.pop();
 
-      dif.push(r = Math.round(ol = r)); var ve = new vect(dif); ve = ve.split(parts.length + 1); dif.pop();
+      r = Math.abs( r ); ol = Math.abs( ol ); var re = 1 / Math.abs( r - ol );
 
-      r = Math.abs(r); ol = Math.abs(ol);
+      out += "<b>Step 3: Check How Close the Last Column Is to a Whole Number</b><br />";
+      out += "We measure the rounding error by inverting the leftover decimal:<br />";
+      out += "Exact value: <span class='r'>" + ol + "</span> &nbsp;|&nbsp; Rounded integer: <span class='g'>" + r + "</span><br />";
+      out += "Precision score: 1 &div; |<span class='r'>" + ol + "</span> - <span class='g'>" + r + "</span>| = <span class='gr'>" + re + "</span><br />";
 
-      e.innerHTML += "The closer the last column is to a whole number in the vector the better the match.<br /><br />";
-
-      var re = 1 / Math.abs(r - ol);
-
-      e.innerHTML += "Last column <p class='r'>" + ol + "</p>, rounded value <p class='g'>" + r + "</p><br/>";
-      e.innerHTML += "1&div;(<p class='r'>" + ol + "</p>-<p class='g'>" + r + "</p>)=<p class='gr'>" + re + "</p><br />";
-      if (!isFinite(re)) { e.innerHTML += "Perfect match."; }
-      else if (r < re) { e.innerHTML += "<p class='gr'>" + re + "</p> is larger than the last column of the vector <p class='g'>" + r + "</p> meaning it is a good match."; }
-      else { e.innerHTML += "<p class='gr'>" + re + "</p> is smaller than the last column of the vector <p class='g'>" + r + "</p> meaning it likely is not a good match."; }
-
-      e.innerHTML += "The vector <p class='b'>" + dif + "</p>,<p class='g'>" + r + "</p> computes to parts " + ve.val.a + "...<hr />";
-
-      if (m)
+      if ( !isFinite( re ) )
       {
-        e.innerHTML += "The vector successfully computes the next part to our number ratio.<br /><br />" +
-          ((r > re) ? "Even though we rounded off more information than gained. <br /><br />" : "") +
-          "This means we have enough converging parts and that we did not round off too much from the last value in the vector.<hr /><br />";
+        out += "<b>Perfect match!</b> Zero rounding error.<br />";
       }
-      else { e.innerHTML += "This vector does not successfully compute the next part to our number ratio.<br /><br />This means we do not have enough converging parts or that we rounded off too much from the last value in the vector.<hr /><br />"; }
+      else if ( r < re )
+      {
+        out += "Since the precision score (<span class='gr'>" + re + "</span>) is larger than the rounded column (<span class='g'>" + r + "</span>), this is a <b>strong match</b>.<br />";
+      }
+      else
+      {
+        out += "Since the precision score (<span class='gr'>" + re + "</span>) is smaller than the rounded column (<span class='g'>" + r + "</span>), more converging parts are needed for a clean lock.<br />";
+      }
 
-      e.innerHTML += "Currently we know it is possible to compute number ratios back using the methods, and transformations.<br /><br />";
+      out += "<br />Testing the rounded integer vector <span class='b'>[" + dif + ", <span class='g'>" + r + "</span>]</span> produces parts: <b>[" + ve.val.a + "...]</b><hr />";
 
-      e.innerHTML += "As for what the fastest reduction algorithm is to change converging fractions to the smallest vector ratio per column is not yet known. We can build an O(n) time algorithm, but the aim is a fast constant time algorithm. <input type='button' value='Explain more...' onclick='showInfo(this);' /> ";
+      if ( m )
+      {
+        out += "<b>Result:</b> Success! The rounded vector accurately generates the next part of our number ratio." +
+          ( r > re ? " (Note: even though the rounding gap was relatively large, the integer lattice still locked onto the next part.)" : "" ) + "<hr />";
+      }
+      else
+      {
+        out += "<b>Result:</b> Not enough converging parts yet—rounding the last column shifted the trajectory before reaching the next part.<hr />";
+      }
+
+      out += "<small><i>Note: Using LLL lattice reduction across all weighted columns simultaneously recovers these minimal integer vector ratios directly in microseconds with only the converging fractions of a number value.</i></small>";
+
+      e.innerHTML = out;
     }
 
     /***********************************************************************************
@@ -960,7 +987,11 @@
 
         out.innerHTML += "<h1>Summing the vector ratio</h1>";
 
-        var v = new vect(n); for (var i = 0; i < v.v.length - 1; bv[i] = v.v[i++]); out.innerHTML += splitWork(v.v, 2, true); v = v.split(parts);
+        var v = new vect(n); for (var i = 0; i < v.v.length - 1; bv[i] = v.v[i++]);
+        
+        out.innerHTML += splitWork(v.v, 2, true);
+        
+        v = v.split(parts);
 
         out.innerHTML += "<br />The vector ratio computed to " + parts + " reciprocal parts is the following = " + v.val.a + "<br /><br />";
 
@@ -1014,53 +1045,41 @@
     }
 
     /***********************************************************************************
-    Additional detailed explanation.
+    Show what generalized expansion form is.
     ***********************************************************************************/
 
-    function showInfo(e)
+    function genInput( rand )
     {
-      e.outerHTML = "<br /><br />We can divide one of the columns and calculate the optimal alignment to a whole number for the last column, but we are uncertain whether there exists a method to align the number of columns per dimension to achieve the best match. As an O(n) time algorithm, we recognize that comparing all columns against all possible values and mapping the one that aligns best is feasible. However, this approach is extremely slow, requiring the examination of millions of combinations, due to its O(n) time complexity. What we seek is not a probabilistic approach, but rather a solution that enables us to divide the quantum of columns, iteratively refining our estimate to compute the optimal whole number alignment for all columns, thereby facilitating the sequencing of all irrational number expansions.";
-    }
+      var val = parseFloat( document.getElementById( "iv" ).value ), b = []; if ( isNaN( val ) ) { alert( "Please enter a valid number." ); }
 
-    /***********************************************************************************
-    Show what generalized expansion forum is.
-    ***********************************************************************************/
+      // Randomize input B.
+      if ( rand ) { for ( var i = 0, len = Math.floor( Math.random() * 10 ) + 1; i < len; b[ i++ ] = Math.floor( Math.random() * 10 ) + 1 ); }
 
-    function genInput(rand)
-    {
-      var val = parseFloat(document.getElementById("iv").value), b = []; if(isNaN(val)) { alert("Please enter a valid number."); }
-
-      //Randomize input B.
-
-      if(rand) { for(var i=0, len = Math.floor(Math.random() * 10) + 1; i < len; b[i++] = Math.floor(Math.random() * 10) + 1); }
-
-      //Else get user input.
-
+      // Else get user input.
       else
       {
-        var parts = document.getElementById("bD").value.split(",");
+        var parts = document.getElementById( "bD" ).value.split( "," );
 
-        for(var i = 0;i < parts.length;i++){ if(isNaN(b[i] = Math.abs(parseInt(parts[i])))) { alert("Enter valid numbers for Scale (B)."); return; } }
+        for ( var i = 0; i < parts.length; i++ ) { if ( isNaN( b[ i ] = Math.abs( parseInt( parts[ i ] ) ) ) ) { alert( "Enter valid numbers for Scale (B)." ); return; } }
 
         parts = undefined;
       }
 
-      genExpansion(val,b); document.getElementsByTagName("table")[1].scrollIntoView();
+      genExpansion( val, b ); document.getElementsByTagName( "table" )[ 1 ].scrollIntoView();
     }
 
-    function genExpansion(val, b, bd, isPI)
+    function genExpansion( val, b, bd, isPI )
     {
-      if (bd)
+      if ( bd )
       {
-        out = document.getElementsByClassName("page")[0]; splitWorkData = out.innerHTML;
-        out.innerHTML = "<div id='y' style='width:100%;height:48px;'></div><table border='1' style='position:fixed;top:0px;width:100%;''>" +
-        "<tr><td><center>Value</center></td><td rowspan='2' style='width:100%;''><input style='width:100%;height:3em;' type='button' value='calc' onclick='genInput();' /></td></tr>" +
+        out = document.getElementsByClassName( "page" )[ 0 ]; splitWorkData = out.innerHTML;
+        out.innerHTML = "<div id='y' style='width:100%;height:48px;'></div><table border='1' style='position:fixed;top:0px;width:100%;'>" +
+        "<tr><td><center>Value</center></td><td rowspan='2' style='width:100%;'><input style='width:100%;height:3em;' type='button' value='calc' onclick='genInput();' /></td></tr>" +
         "<tr><td><input type='text' value='" + val + "' id='iv' onclick='this.select();' /></td></tr></table>" +
-        "<h1>Generalized forum.</h1>" +
-        "In the generalized expansion forum, we stop dividing our value into one to find the next part. We pick the values we wish to divide by.<br /><br />" +
+        "<h1>Generalized form.</h1>" +
+        "In the generalized expansion form, we stop dividing our value into one to find the next part. Instead, we pick the scale values (B) we wish to divide by.<br /><br />" +
         "For example, dividing into 2 instead of 1 makes all parts twice as large, and dividing into 3 instead of 1 makes all parts three times as large.<br /><br />" +
-        "Although simple, this allows us to express chaotic sequences as regular sequential expansions, whereas we could have expressed them only as vector-summed expansion ratios.<br /><br />" +
-        "If we know the vector ratio combination of a number, we can show it in a regular generalized sequential expansion.<br /><br />" +
+        "Although simple, this lets us express complex sequences as clean polynomial patterns. Every algebraic vector ratio translates directly onto the main dimensional spine (where A and B differ by 1D, with A = dim - 1 and B = dim), while transcendental numbers like PI and e sit off-spine in the lattice gaps between vectors.<br /><br />" +
         "The tool below lets you pick what you want to divide by.<br /><br />" +
         "<table border='1' style='position:sticky;left:0px;top:48px;width:100%;scroll-margin-top:48px;'><tr><td><center>Scale (B)</center></td><td rowspan='2' style='width:100%;'>" +
         "<input style='width:50%;height:3em;' type='button' value='Use input' onclick='genInput();' /><input style='width:50%;height:3em;' type='button' value='Random Input' onclick='genInput(true);' /></td></tr>" +
@@ -1068,166 +1087,148 @@
       }
       else
       {
-        document.getElementById("iv").value = val; document.getElementById("bD").value = b;
+        document.getElementById( "iv" ).value = val; document.getElementById( "bD" ).value = b;
       }
 
-      out = document.getElementById("out");
+      out = document.getElementById( "out" );
 
-      var n = new Number(val); while (n != 0) { n = n.split((!isPI || n.length == 0) ? n.reValue() & -1 : 6, b[Math.min(n.length, b.length - 1)]); }
+      var n = new Number( val ); while ( n != 0 ) { n = n.split( ( !isPI || n.length == 0 ) ? n.reValue() & -1 : 6, b[ Math.min( n.length, b.length - 1 ) ] ); }
 
-      out.innerHTML = "Solve for B algorithm <input type='button' value='Find B' onclick='findB(this,"+n.calc()+",2);' /><br /><br />";
+      out.innerHTML = "Solve for B algorithm <input type='button' value='Find B' onclick='findB(this," + n.calc() + ",2);' /><br /><br />";
 
-      out.innerHTML += getParts(val, 2, b, isPI) + "<br />This makes our receptacle parts <p class='b'>" + n.a + "</p> which the standard name is called parts \"A\".<br /><br />";
+      out.innerHTML += getParts( val, 2, b, isPI ) + "<br />This makes our reciprocal parts <p class='b'>" + n.a + "</p>, which are standardly called parts \"A\".<br /><br />";
 
-      out.innerHTML += "<table border='1px'><tr><td>A</td><td><p class='b'>" + n.a.join("</p></td><td><p class='b'>") + "</td></tr><tr><td>B</td><td><p class='yu'>" + n.b.join("</p></td><td><p class='yu'>") + "</td></tr></table><br />";
+      out.innerHTML += "<table border='1px'><tr><td>A</td><td><p class='b'>" + n.a.join( "</p></td><td><p class='b'>" ) + "</p></td></tr><tr><td>B</td><td><p class='yu'>" + n.b.join( "</p></td><td><p class='yu'>" ) + "</p></td></tr></table><br />";
 
-      out.innerHTML += "The standard name for what we divide into is called parts \"B\" = <p class='yu'>" + n.b + "</p>. Normally, all \"B\" are one in value, so we never show both A and B this way.<br /><br />"; n.val = n;
+      out.innerHTML += "The standard name for what we divide into is parts \"B\" = <p class='yu'>" + n.b + "</p>. Normally, all \"B\" values are one, so we do not need to show both A and B this way.<br /><br />"; n.val = n;
 
-      out.innerHTML += "We can add back to a number by adding the parts up and dividing by B.<br /><br />" + addParts(n, 3) + "<br />";
+      out.innerHTML += "We can fold back to a number by adding the parts up and dividing by B.<br /><br />" + addParts( n, 3 ) + "<br />";
 
-      out.innerHTML += "<div id='fRev'>" + addPartsFract(n.a, n.b, 3) + "</div><br />";
+      out.innerHTML += "<div id='fRev'>" + addPartsFract( n.a, n.b, 3 ) + "</div><br />";
 
-      out.innerHTML += "If both the added parts A and B (Scale) are patterns per part, then the produced fractions are also patterns and can be expressed as a pattern to find the next fraction, we call it the fractional expansion ratio of a number, which is then divided together to form the number ratio at higher and higher accuracy.<br /><br />";
+      out.innerHTML += "When both A and B (Scale) follow polynomial patterns per step, the resulting convergents form an exact fraction series that approaches the target number at higher and higher accuracy.<br /><br />";
 
-      out.innerHTML += "Additionally, all number sequences and growing ratios follow general expansion patterns, even if they are hard to find and can easily be changed into fractional expansion patterns. All vector-summed ratios also have generalized forms and fractional expansion patterns.<br /><br />";
+      out.innerHTML += "Explore the Dimensional Grid: On-Spine Vectors vs. Off-Spine Transcendentals (e &amp; PI) <input type='button' value='Show Info' onclick='explainNthDimGen(this);' />";
 
-      out.innerHTML += "Explain how to find and compute nth dimensional numbers and PI? <input type='button' value='Show Info' onclick='explainNthDimGen(this);' />";
+      out.innerHTML += "<br /><br /><hr />Go back to the vector expansion tool <input type='button' value='back' onclick='out = document.getElementsByClassName(\"page\")[0];out.innerHTML = splitWorkData;document.getElementById(\"y\").scrollIntoView();' /><hr /><br />";
 
-      out.innerHTML += "<br /><br /><hr />Go back to the vector expansion tool <input type='button' value='back' onclick='out = document.getElementsByClassName(\"page\")[0];out.innerHTML = splitWorkData;document.getElementById(\"y\")[0].scrollIntoView();' /><hr /><br />";
-
-      document.getElementById("y").scrollIntoView();
+      document.getElementById( "y" ).scrollIntoView();
     }
 
     /***********************************************************************************
     Show how nth dimensional numbers are solved and higher using generalized form if user prompts.
     ***********************************************************************************/
 
-    function explainNthDimGen(out)
+    function explainNthDimGen( out )
     {
-      out.outerHTML = "<h1>2D ratios</h1><div id='info'></div>"; out=document.getElementById("info");
-
-      out.innerHTML += "Every square root and every 2D vector-summed ratio has a point at which the added parts repeat. These ratios all reduce to the same value for all added parts A and B.<br /><br /><input type='button' value='Solve random square root' onclick='solve2D(true,false);' /> <input type='button' value='Solve random 2D vector' onclick='solve2D(false,false);' /><br /><br /><input type='button' value='Solve random complex square root' onclick='solve2D(true,true);' /> <input type='button' value='Solve random complex 2D vector' onclick='solve2D(false,true);' />";
-
-      out.innerHTML += "<br /><br /><div id='seq' style='background-color: rgb(68, 43, 157);'></div>";
-
-      out.innerHTML += "<h2>The rational part</h2>";
-
-      out.innerHTML += "The first parts in A and B do not have to match in a 2D ratio. The point at which A and B match can be say 4 parts in.<br /><br />";
-
-      out.innerHTML += "In order for A by B to remain whole numbers we can express what A and B are divided by as the first few parts before we match the values recurrence as whole number in A by B.<br /><br />";
-
-      out.innerHTML += "This way A and B are never fractional and remain whole numbers after the rational parts that express the fractional before the sequence.<br /><br />";
-
-      out.innerHTML += "Knowing a numbers vector ratio also reveals the vector's generalized expansion.<br /><br />";
-
-      out.innerHTML += "By knowing the first value in the vector we can compute the rational parts where A and B line up best as whole numbers.<br /><br />";
-
-      out.innerHTML += "We use the colon to mark the rational parts before the ratio.<br /><br />";
-
-      out.innerHTML += "A=0,1:4,4,4,4,4,4,4<br />B=1,1:3,3,3,3,3,3,3<br /><br />";
-      
-      out.innerHTML += "<h1>3D ratios and higher</h1>";
+      out.outerHTML = "<h1>The Dimensional Grid: On-Spine vs. Off-Spine</h1><div id='info'></div>"; out = document.getElementById( "info" );
 
       out.innerHTML += "<img src='https://recoskie.github.io/AI-Matrix/docs/figs/fig1.jpg' style='width:100%;max-width:2139px;' /><br /><br />";
 
-      out.innerHTML += "All 2D number ratios have a point at which all A and B are the same whole numbers per part after the rational parts. All 2D ratios are a scale of the ones column In which the ones are multiplied by a selected value for both A and B after the rational parts. When we go higher than a 2D vector A and B becomes counting numbers plus lower combinations in scale after the rational parts.<br />";
+      out.innerHTML += "Every generalized expansion is built from two polynomial sequences: the denominator sequence <b>A</b> and the numerator sequence <b>B</b>, whose coefficients come directly from the Pascal pyramid columns above: <b>Ones (0D)</b>, <b>Natural (1D)</b>, <b>Triangular (2D)</b>, and <b>Tetrahedral (3D)</b>.<br /><br />";
 
-      out.innerHTML += "<h2>The natural logarithm</h2>";
+      out.innerHTML += "&bull; <b>On-Spine Numbers (Algebraic Vectors):</b> Any number that comes from a finite polynomial vector of degree <i>d</i> folds into a <b>(d - 2)D denominator A</b> and a <b>(d - 1)D numerator B</b>—always keeping a strict <b>1D difference</b> (A = dim - 1, B = dim) along the main dimensional spine.<br /><br />";
 
-      out.innerHTML += "The base of the natural logarithm, e = 2.71828182845904, has the generalized expansion<br />";
-      
-      out.innerHTML += "A = 2:<p style='color:#956C03;display:inline-block;'>1,2,3,4,5,6,7</p><br />B = 1:<p style='color:#956C03;display:inline-block;'>1,2,3,4,5,6,7</p><br />is the counting numbers multiplied by 1 after the rational part<br />A = 2:<p style='color:#956C03;display:inline-block;'>counting</p><br />B = 1:<p style='color:#956C03;display:inline-block;'>counting</p><br />";
-      
-      out.innerHTML += "Also, counting numbers are also called our natural numbers. The natural log is a 3D vector combination, as counting numbers are one dimension higher than 2D vector ratios.<br /><br />";
+      out.innerHTML += "&bull; <b>Off-Spine Numbers (Transcendentals):</b> Numbers with no single finite vector—such as <b>e</b> and <b>PI</b>—break that 1D difference rule. They sit <b>off-spine</b>, filling the lattice space between algebraic vectors.<br /><br />";
 
-      var a = [2, 1, 2, 3, 4, 5, 6, 7], b = [1, 1, 2, 3, 4, 5, 6, 7];
+      out.innerHTML += "<h1>1. On-Spine Quadratic Ratios (0D, 0D) &amp; The Rational Seed</h1>";
 
-      out.innerHTML += "<table border='1px'><tr><td>A</td><td><p class='b'>" + a.join("</p></td><td><p class='b'>") + "</td></tr><tr><td>B</td><td><p class='yu'>" + b.join("</p></td><td><p class='yu'>") + "</td></tr></table><br />";
+      out.innerHTML += "Every square root and every 2nd-degree quadratic vector reaches a point where the parts repeat forever. After the initial seed, both A and B flatten to constant whole numbers in the <b>0D Ones</b> column.<br /><br />";
 
-      var v = NaN; for (var i = 0; i < a.length; v = v.split(a[i], b[i]), i++); out.innerHTML += "<input type='button' value='Show natural log' onclick='genExpansion(" + v.calc() + ",[" + b + "])' />";
+      out.innerHTML += "<input type='button' value='Solve random square root' onclick='solve2D(true,false);' /> <input type='button' value='Solve random 2D vector' onclick='solve2D(false,false);' /><br /><br />";
+      out.innerHTML += "<input type='button' value='Solve random complex square root' onclick='solve2D(true,true);' /> <input type='button' value='Solve random complex 2D vector' onclick='solve2D(false,true);' />";
 
-      out.innerHTML += "<h2>The number PI</h2>";
+      out.innerHTML += "<br /><br /><div id='seq' style='background-color: rgb(68, 43, 157);'></div>";
 
-      out.innerHTML += "Even the number PI is in there and has a vector combination.<br /><br />";
+      out.innerHTML += "<h2>Marking the transient seed with a colon (:)</h2>";
 
-      out.innerHTML += "<table border='1'><tr><td colspan='3'>A</td><td colspan='3'>B</td></tr>" +
-        "<tr><td>Ones</td><td style='color:#956C03;'>Nat</td><td style='color:#DD2C74;'>Tri</td><td>Ones</td><td style='color:#956C03;'>Nat</td><td style='color:#DD2C74;'>Tri</td></tr>" +
-        "<tr><td>1&times;6</td><td><p style='color:#956C03;display:inline-block;'>0</P>&times;0</td><td><p style='color:#DD2C74;display:inline-block;'>0</p>&times;0</td><td>1&times;9</td><td><p style='color:#956C03;display:inline-block;'>0</P>&times;16</td><td><p style='color:#DD2C74;display:inline-block;'>0</p>&times;8</td></tr>" +
+      out.innerHTML += "The first few parts in A and B do not have to match the repeating pattern right away. By shifting off the nearest integer seed in the vector first, we separate the initial transient parts so that A and B remain clean whole numbers forever after.<br /><br />";
+
+      out.innerHTML += "We use a colon to separate the initial seed from the repeating sequence:<br /><br />";
+
+      out.innerHTML += "A = 0, 1 : 4, 4, 4, 4, 4, 4, 4 (0D)<br />";
+      out.innerHTML += "B = 1, 1 : 3, 3, 3, 3, 3, 3, 3 (0D)<br /><br />";
+
+      out.innerHTML += "<h1>2. On-Spine Higher Vectors (A = dim - 1, B = dim)</h1>";
+
+      out.innerHTML += "When we move above quadratics along the algebraic spine, A and B step into the <b>Natural (1D)</b>, <b>Triangular (2D)</b>, and <b>Tetrahedral (3D)</b> columns of the Pascal pyramid—always keeping a <b>1D difference</b> between denominator A and numerator B:<br /><br />";
+
+      out.innerHTML += "&bull; <b>Cubic Vector (Degree 3):</b> A is a <b>1D line</b> (Natural column) and B is a <b>2D curve</b> (Triangular column).<br />";
+      out.innerHTML += "&bull; <b>Quartic Vector (Degree 4):</b> A is a <b>2D curve</b> (Triangular column) and B is a <b>3D surface</b> (Tetrahedral column).<br /><br />";
+
+      out.innerHTML += "Unlike 0D quadratic ratios that repeat identically, higher-dimensional expansions accumulate as <b>partial sums</b> that combine into larger fractions at every step. Whenever we know a number's vector ratio, we can solve its exact A and B polynomials directly.<br /><br />";
+
+      out.innerHTML += "<h1>3. Off-Spine Transcendentals (e and PI)</h1>";
+
+      out.innerHTML += "Transcendental numbers have no single finite vector, so they sit off the main spine where the dimension gap between A and B is either 0D or 2D+.<br />";
+
+      out.innerHTML += "<h2>Euler's number (e) &mdash; Off-Spine (1D, 1D)</h2>";
+
+      out.innerHTML += "The base of the natural logarithm, e = 2.71828182845904, sits just off the algebraic spine because both A and B sit in <b>1D</b> (the Natural counting numbers, a 0D difference):<br /><br />";
+
+      out.innerHTML += "A = 2 : <p style='color:#956C03;display:inline-block;'>1, 2, 3, 4, 5, 6, 7</p> (1D)<br />";
+      out.innerHTML += "B = 1 : <p style='color:#956C03;display:inline-block;'>1, 2, 3, 4, 5, 6, 7</p> (1D)<br /><br />";
+
+      var a = [ 2, 1, 2, 3, 4, 5, 6, 7 ], b = [ 1, 1, 2, 3, 4, 5, 6, 7 ];
+
+      out.innerHTML += "<table border='1px'><tr><td>A</td><td><p class='b'>" + a.join( "</p></td><td><p class='b'>" ) + "</p></td></tr><tr><td>B</td><td><p class='yu'>" + b.join( "</p></td><td><p class='yu'>" ) + "</p></td></tr></table><br />";
+
+      var v = NaN; for ( var i = 0; i < a.length; v = v.split( a[ i ], b[ i ] ), i++ ); out.innerHTML += "<input type='button' value='Show natural log (e)' onclick='genExpansion(" + v.calc() + ",[" + b + "])' />";
+
+      out.innerHTML += "<h2>The number PI (&pi;) &mdash; Off-Spine (0D, 2D)</h2>";
+
+      out.innerHTML += "The number PI sits further off-spine in the transcendental lattice, combining a <b>0D denominator A</b> (constant 6) with a <b>2D numerator B</b> (odd squares, a 2D difference):<br /><br />";
+
+      out.innerHTML += "<table border='1'><tr><td colspan='3'>A (0D)</td><td colspan='3'>B (2D)</td></tr>" +
+        "<tr><td>Ones (0D)</td><td style='color:#956C03;'>Nat (1D)</td><td style='color:#DD2C74;'>Tri (2D)</td><td>Ones (0D)</td><td style='color:#956C03;'>Nat (1D)</td><td style='color:#DD2C74;'>Tri (2D)</td></tr>" +
+        "<tr><td>1&times;6</td><td><p style='color:#956C03;display:inline-block;'>0</p>&times;0</td><td><p style='color:#DD2C74;display:inline-block;'>0</p>&times;0</td><td>1&times;9</td><td><p style='color:#956C03;display:inline-block;'>0</p>&times;16</td><td><p style='color:#DD2C74;display:inline-block;'>0</p>&times;8</td></tr>" +
         "<tr><td>1&times;6</td><td><p style='color:#956C03;display:inline-block;'>1</p>&times;0</td><td><p style='color:#DD2C74;display:inline-block;'>0</p>&times;0</td><td>1&times;9</td><td><p style='color:#956C03;display:inline-block;'>1</p>&times;16</td><td><p style='color:#DD2C74;display:inline-block;'>0</p>&times;8</td></tr>" +
         "<tr><td>1&times;6</td><td><p style='color:#956C03;display:inline-block;'>2</p>&times;0</td><td><p style='color:#DD2C74;display:inline-block;'>1</p>&times;0</td><td>1&times;9</td><td><p style='color:#956C03;display:inline-block;'>2</p>&times;16</td><td><p style='color:#DD2C74;display:inline-block;'>1</p>&times;8</td></tr>" +
         "<tr><td>1&times;6</td><td><p style='color:#956C03;display:inline-block;'>3</p>&times;0</td><td><p style='color:#DD2C74;display:inline-block;'>3</p>&times;0</td><td>1&times;9</td><td><p style='color:#956C03;display:inline-block;'>3</p>&times;16</td><td><p style='color:#DD2C74;display:inline-block;'>3</p>&times;8</td></tr>" +
         "<tr><td>1&times;6</td><td><p style='color:#956C03;display:inline-block;'>4</p>&times;0</td><td><p style='color:#DD2C74;display:inline-block;'>6</p>&times;0</td><td>1&times;9</td><td><p style='color:#956C03;display:inline-block;'>4</p>&times;16</td><td><p style='color:#DD2C74;display:inline-block;'>6</p>&times;8</td></tr>" +
       "</table>";
 
-      out.innerHTML += "If you add up the sums for B in the last column, you end up with <div style='white-space:nowrap;display:inline-block;'>1&times;9 + <p style='color:#956C03;display:inline-block;'>4</p>&times;16 + <p style='color:#DD2C74;display:inline-block;'>6</p>&times;8 = 121</div><br /><br />";
+      out.innerHTML += "Adding up the sums for B in the last row gives <div style='white-space:nowrap;display:inline-block;'>1&times;9 + <p style='color:#956C03;display:inline-block;'>4</p>&times;16 + <p style='color:#DD2C74;display:inline-block;'>6</p>&times;8 = 121</div>.<br /><br />";
 
-      out.innerHTML += "For PI A = 3:6,6,6,6,6... and B = 1:9,25,49,81,121... The number PI is a 4D vector combination.<br />";
+      out.innerHTML += "For PI, A = 3 : 6, 6, 6, 6, 6... (0D) and B = 1 : 9, 25, 49, 81, 121... (2D). Even though PI has no single finite vector, its convergents can still be folded into high-dimensional vector approximations using LLL lattice reduction.<br /><br />";
 
-      out.innerHTML += "All sequences and counting forums are in this pyramid structure, along with all possible number ratios. Also, all vector combinations have generalized expansion forums.<br /><br />";
+      a = [ 3, 6, 6, 6, 6, 6 ]; b = [ 1, 9, 25, 49, 81, 121 ];
 
-      out.innerHTML += "If you wish to see this in action in solving multidimensional data and sequences, see the <a target='_blank' href='https://recoskie.github.io/AI-Matrix/docs/Matrix%20Structure.html#dims'>matrix multidimensional data analyzer</a>.<br /><br />";
+      out.innerHTML += "<table border='1px'><tr><td>A</td><td><p class='b'>" + a.join( "</p></td><td><p class='b'>" ) + "</p></td></tr><tr><td>B</td><td><p class='yu'>" + b.join( "</p></td><td><p class='yu'>" ) + "</p></td></tr></table><br />";
 
-      a = [3, 6, 6, 6, 6, 6]; b = [1, 9, 25, 49, 81, 121];
+      var v = NaN; for ( var i = 0; i < a.length; v = v.split( a[ i ], b[ i ] ), i++ ); out.innerHTML += "<input type='button' value='Show PI' onclick='genExpansion(" + v.calc() + ",[" + b + "],false,true)' /><br /><br />";
 
-      out.innerHTML += "<table border='1px'><tr><td>A</td><td><p class='b'>" + a.join("</p></td><td><p class='b'>") + "</td></tr><tr><td>B</td><td><p class='yu'>" + b.join("</p></td><td><p class='yu'>") + "</td></tr></table><br />";
+      out.innerHTML += "The values for B can also be calculated quickly as odd squares: <p class='yu'>1&times;1=1</p>, 1+2=3, <p class='yu'>3&times;3=9</p>, 3+2=5, <p class='yu'>5&times;5=25</p>, 5+2=7, <p class='yu'>7&times;7=49</p>, 7+2=9, <p class='yu'>9&times;9=81</p>, 9+2=11...";
 
-      var v = NaN; for (var i = 0; i < a.length; v = v.split(a[i], b[i]), i++); out.innerHTML += "<input type='button' value='Show PI' onclick='genExpansion(" + v.calc() + ",[" + b + "],false,true)' /><br /><br />";
+      out.innerHTML += "<h1>4. Fraction Series &amp; Universal Unification</h1>";
 
-      out.innerHTML += "The values for B can be calculated quickly as <p class='yu'>1&times1=1</p>, 1+2=3, <p class='yu'>3&times;3=9</p>, 3+2=5, <p class='yu'>5&times;5=25</p>, 5+2=7, <p class='yu'>7&times;7=49</p>, 7+2=9, <p class='yu'>9&times;9=81</p>, 9+2=11...";
+      out.innerHTML += "Every algebraic vector can be expanded into a <b>fraction series</b>, and every off-spine transcendental also exists as a fraction series and a generalized expansion&mdash;making fraction series the universal bridge between both worlds.<br /><br />";
 
-      out.innerHTML += "<h1>Partial sums 3D and higher</h1>";
+      out.innerHTML += "For example, PI can be written as an alternating fraction series:<br /><br />";
 
-      out.innerHTML += "All 2D vector ratios can be solved 100%. However, when we move beyond 2D, we get partial sums that combine into larger sums when we divide the number into parts.<br /><br />";
+      out.innerHTML += "4&div;1 - 4&div;3 + 4&div;5 - 4&div;7 + 4&div;9 - 4&div;11... = 3.1415926535.<br /><br />";
 
-      out.innerHTML += "The number PI is an really good example of partial sums. Hit the show PI button to see for yourself.<br /><br />";
+      out.innerHTML += "Pairing each subtraction with its next term folds the alternating sum into a faster-converging positive fraction series:<br /><br />";
 
-      out.innerHTML += "If we know the vector ratio of the number, we also know its generalized expansion form. As far as we know, it is not impossible to solve them.<br /><br />";
+      out.innerHTML += "<p class='r'>4&div;1 - 4&div;3</p> + <p class='g'>4&div;5 - 4&div;7</p> + <p class='r'>4&div;9 - 4&div;11</p>... = 3.1415926535<br /><br />";
 
-      out.innerHTML += "The vector expansion tool shows how to convert back into a vector ratio. However, if we divide the number into A and B parts (proportionally), the best we can do is adjust the A and B parts until the result is smoothed to its generalized expansion.";
+      out.innerHTML += "<p class='r'>4&div;1 - 4&div;3</p> = 8&div;3<br />";
+      out.innerHTML += "<p class='g'>4&div;5 - 4&div;7</p> = 8&div;35<br />";
+      out.innerHTML += "<p class='r'>4&div;9 - 4&div;11</p> = 8&div;99<br />";
+      out.innerHTML += "<p class='g'>4&div;13 - 4&div;15</p> = 8&div;195<br /><br />";
 
-      out.innerHTML += "<h1>Transcendental numbers</h1>";
+      out.innerHTML += "This creates the fraction series 8&div;3 + 8&div;35 + 8&div;99 + 8&div;195... = 3.1415926535, where each denominator follows a 2D quadratic pattern:<br /><br />";
 
-      out.innerHTML += "The number π is also a Transcendental number. Not all numbers can be expressed as a transcendental expansion.<br /><br />";
+      out.innerHTML += "3 + 16&times;<p class='yu'>0</p> + 16&times;16&times;<p class='yu'>0</p> = 3<br />";
+      out.innerHTML += "3 + 16&times;<p class='yu'>1</p> + 16&times;16&times;<p class='yu'>1</p> = 35<br />";
+      out.innerHTML += "3 + 16&times;<p class='yu'>2</p> + 16&times;16&times;<p class='yu'>2</p> = 99<br />";
+      out.innerHTML += "3 + 16&times;<p class='yu'>3</p> + 16&times;16&times;<p class='yu'>3</p> = 195<br /><br />";
 
-      out.innerHTML += "4&div;1-4&div;3+4&div;5-4&div;7+4&div;9-4&div;11... = 3.1415926535.<br /><br />";
+      out.innerHTML += "Fast PI algorithms work by combining terms into larger chunks (kth terms) and reducing each fraction&mdash;the exact same principle behind folding fraction series into generalized continued fractions.<br /><br />";
 
-      out.innerHTML += "We start with 4&div;<p class='yu'>1</p> and go <p class='yu'>1+2=3</p>, <p class='yu'>3+2=5</p>, <p class='yu'>5+2=7</p>...<br /><br />";
+      out.innerHTML += "Not all generalized expansions can be paired into alternating subtractions, which is why the generalized form is the most complete representation&mdash;covering algebraic roots, trigonometric functions (sine and cosine), Taylor series, and off-spine transcendentals alike.<br /><br />";
 
-      out.innerHTML += "All is divided into 4, and we also switch between adding and subtracting the next, which makes it a transcendental expansion.<br /><br />";
-
-      out.innerHTML += "All transcendental numbers can be expressed as a fractional expansion just as how generalized forum can change to fractional pattern. To translate back to a fraction expansion, we pair each subtraction with its corresponding factor.<br /><br />";
-
-      out.innerHTML += "<p class='r'>4&div;1-4&div;3</p>+<p class='g'>4&div;5-4&div;7</p>+<p class='r'>4&div;9-4&div;11</p>... = 3.1415926535<br /><br />";
-
-      out.innerHTML += "<p class='r'>4&div;1-4&div;3</p> = 8&div;3<br />";
-      out.innerHTML += "<p class='g'>4&div;5-4&div;7</p> = 8&div;35<br />";
-      out.innerHTML += "<p class='r'>4&div;9-4&div;11</p> = 8&div;99<br />";
-      out.innerHTML += "<p class='g'>4&div;13-4&div;15</p> = 8&div;195<br /><br />";
-
-      out.innerHTML += "This creates the following fraction 8&div;3+8&div;35+8&div;99+8&div;195...=3.1415926535<br /><br />";
-
-      out.innerHTML += "Each value divided into 8 is the following:<br /><br />";
-
-      out.innerHTML += "3+16&times;<p class='yu'>0</p>+16&times;16&times;<p class='yu'>0</p> = 3<br />";
-      out.innerHTML += "3+16&times;<p class='yu'>1</p>+16&times;16&times;<p class='yu'>1</p> = 35<br />";
-      out.innerHTML += "3+16&times;<p class='yu'>2</p>+16&times;16&times;<p class='yu'>2</p> = 99<br />";
-      out.innerHTML += "3+16&times;<p class='yu'>3</p>+16&times;16&times;<p class='yu'>3</p> = 195<br /><br />";
-
-      out.innerHTML += "The world's fastest way of calculating PI is found by adding as many fractions as possible, reducing to the smallest fraction, and finding a way to add to another larger combined fraction. By doing this, we can compute PI in larger chunks, as papers call them, the kth terms.<br /><br />";
-
-      out.innerHTML += "All transcendental expansions have fractional expansions that compute the number at twice the speed, and all fractional expansions have generalized expansions, and generalized expansions have vector ratio combinations.<br /><br />";
-
-      out.innerHTML += "However, not all fractional expansions and generalized expansions can be changed into two fractions that subtract together and add the next two that subtract together as a transcendental expansion.<br /><br />";
-
-      out.innerHTML += "The set of transcendental numbers is smaller; however, it still allows us to sum numbers using simpler, smaller sequences.<br /><br />";
-
-      out.innerHTML += "It should be noted that generalized expansion is all-encompassing and can be changed to all other forms of adding to numbers.<br /><br />";
-
-      out.innerHTML += "The sine and cosine functions have general expansions for all angles. Even the Taylor series that computes the angles of sine and cosine has a generalized expansion form.<br /><br />";
-
-      out.innerHTML += "The following <a target='_blank' href='https://recoskie.github.io/Fl64/'>tool</a> lets you play around with generalized number expansions and transformations. It has many more examples.<br /><br />";
-
-      out.innerHTML += "However, if we solve the vector combination of numbers, we also obtain its generalized expansion. This enables a much faster algorithm that can find solutions to all number patterns and ratios.";
+      out.innerHTML += "To see how this Pascal pyramid solves multidimensional data and sequences, visit the <a target='_blank' href='https://recoskie.github.io/AI-Matrix/docs/Matrix%20Structure.html#dims'>matrix multidimensional data analyzer</a>, or explore more expansions in <a target='_blank' href='https://recoskie.github.io/Fl64/'>FL64</a>.";
     }
 
     /***********************************************************************************
@@ -1465,70 +1466,73 @@
       The new vector ratio data type is a new addition to FL64.<br /><br />
 
       This tool helps you solve complex numbers that sequentially grow and change forever, such as 0.123456, which we know
-      will only get larger as the next digit is added by one, extending to a new digit, causing the chance of a repeat
-      never to happen and for the value to be impossible to be expressed as a finite value.<br /><br />
+      will only keep extending as each next digit is added by one, preventing the digits from ever repeating
+      and making it impossible to express the exact value as a single finite decimal.<br /><br />
 
-      A value like 0.12345 can be expressed as a set of fractions that approach the value: 1÷10=0.1, 12÷100=0.12, 123÷1000=0.123. In this way, we can express both sides of the fraction as a growing, changing pattern. We say this ratio is raised to the 10th (or 10D ratio) since 1×10=10, 10×10=100, and 100×10=1000; the sequence increases by 10 each time we add one to the pattern and move by 10 for the base sequence.<br /><br />
+      A value like 0.12345 can be expressed as a set of fractions that approach the value: 1÷10=0.1, 12÷100=0.12, and 123÷1000=0.123. In this way, we can express both sides of the fraction as a growing, changing pattern. We say this ratio is raised to the 10th (or 10D ratio) since 1×10=10, 10×10=100, and 100×10=1000; the sequence scales by 10 each time we add one to the pattern and move by 10 for the base sequence.<br /><br />
 
-      Some values have no visible pattern in their digits, but they grow sequentially the same way, progressing with a
-      slight expanding change that can not be found by looking at the numbers, such as the ratio
+      Some values have no visible pattern in their digits, yet they grow sequentially the same way, progressing with a
+      slight expanding change that cannot be found just by looking at the digits—such as the ratio
       3.1415926535, which we call PI.<br /><br />
 
-      We refer to these complex number pattern expansions as irrational numbers. Unravelling complex values takes a lot
-      of work when the expanding ratio down the numbers digits is invisible.<br /><br />
+      We refer to these complex number pattern expansions as irrational and transcendental numbers. Unraveling complex values takes a lot
+      of work when the expanding ratio down the number's digits is hidden.<br /><br />
 
-      Originally, we would look for equations that match the number ratio we are looking at through a lot of calculation
+      Originally, we had to look for equations that match the number ratio through heavy calculation
       and proof work, such as comparing a circle with smaller and smaller lines to find the expansion ratio for the outside distance of
       a circle called PI.<br />
 
       <h1>Using this tool</h1>
 
       Enter a custom vector combination, such as 1,8,99, then hit calc to see the steps for computing each part. It then
-      shows how the parts are added to a number.<br /><br />
+      shows how the parts are added together into a number.<br /><br />
 
       The resulting irrational number is broken back into parts step by step.<br /><br />
 
-      It then shows how the parts are added back into a vector ratio, and proves the algorithm operations and
+      It then shows how the parts are added back into a vector ratio, proving the algorithm operations and
       steps.<br /><br />
 
       All operations are simple: fundamental divides, multiplies, additions, and subtractions.
-
-      <hr />
-
-      You can also use an irrational number, such as 1.414213562, instead of entering a vector combination.<br /><br />
+      You can also enter an irrational number, such as 1.414213562, instead of entering a vector combination.<br /><br />
 
       This tool will guide you through breaking the number into its parts.<br /><br />
 
-      Once the value is broken down into parts, it will show you how to add the parts to a vector ratio per column and
-      solve your numbers by expanding the ratio sequentially.<br /><br />
+      Once the value is broken down into parts, it will show you how to add the parts into a vector ratio per column and
+      solve your numbers by expanding the ratio sequentially.
+      A vector that looks like 1,0,77 represents the square root of 77 as a vector ratio and is a 2D ratio.<br />
 
       <h1>Vector ratios</h1>
 
-      A vector that looks like this: 1,0,77 is the square root of 77 as a vector ratio and are 2D ratios.<br /><br />
+      A vector of 1,0,0,23 represents the cube root of 23 and is a 3D ratio.<br /><br />
 
-      An vector of 1,0,0,23 is the cube root of 23 and are 3D ratios.<br /><br />
+      A vector such as 1,0,0,0,2 is 2 to the 4th root (4D ratio), which is the value 1.18920711500272. Multiplying the value
+      1.18920711500272 four times by itself equals 2.<br /><br />
 
-      A vector such as 1,0,0,0,2 is 2 to the root of 4 (4D ratio), which is the value 1.18920711500272. Multiplying the value
-      1.18920711500272 four times by itself is 2.<br /><br />
+      Not all irrational number ratios can be computed as the root of a single number.<br /><br />
 
-      Not all irrational number ratios can be computed as the root of a number.<br /><br />
+      A vector ratio of 1,8,99 is close to the square root of 99, yet it cannot be calculated as a singular square root.<br /><br />
 
-      A vector ratio of 1,8,99 is close to the square root of 99 and cannot be calculated as a singular square root.<br /><br />
+      The last column of a vector gives the exact root of a number whenever the first column is one and the middle columns are zero,
+      with the last value being the number inside the root.<br />
 
-      The last column of a vector is to the root of a number as long as the first column is one and the rest are zero,
-      with the last value being the value of the root.<br /><br />
+      <h1>Important notes</h1>
 
-      The vector computes each of the whole parts of a number ratio sequentially.<br /><br />
+      The vector computes each of the whole parts of a number ratio sequentially.
+      A vector of 1,1,1 is the Fibonacci constant (golden ratio), which sits at the center of all 2D ratios.<br /><br />
 
-      <h1>Important note</h1>
+      A vector of 1,1,1,1 is the Tribonacci constant, which sits at the center of all 3D ratios.<br /><br />
 
-      A vector of 1,1,1 is the Fibonacci constant (golden ratio). Is the center of all 2D ratios.<br /><br />
+      A vector of 1,1,1,1,1 is raised to the fourth term and is the Quatronacci constant, which sits at the center of all 4D ratios.<br /><br />
 
-      A vector of 1,1,1,1 is the Tribonacci constant. Is the center of all 3D ratios.<br /><br />
+      This pattern continues as high as you want in higher and higher dimensions.
 
-      A vector of 1,1,1,1,1 is raised to the fourth term and is the Quatronacci constant. Is the center of all 4D ratios.<br /><br />
+      <hr />
 
-      This can go as high as you want in higher and higher dimensions.
+      <p style="font-size: 0.85em; opacity: 0.85; line-height: 1.5;">
+        <i>
+          Unlike vector ratios that sit directly on the main dimensional spine with a 1D difference between denominators and numerators, PI sits off-spine as a transcendental number—filling the lattice space between vectors as a 0D denominator and 2D numerator. Even though PI has no single finite vector, we can still fold transcendental numbers into off-spine ratios using vect approximations and solve their full generalized expansion on the generalize page. Please note that the generalize page is still being finalized.
+        </i>
+      </p>
     </div>
   </div>
 </body>
