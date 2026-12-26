@@ -783,7 +783,11 @@
     }
 
     /***********************************************************************************
-    TODO: Note this can be updated with the fast vector alignment algorithm. Note lattice reduction of all columns.
+    Fast single-column alignment using native splitAll() + calcF() to jump straight
+    to the next convergent larger than the current column value.
+    Note: This is how 1D lattice reduction (the 1D case of LLL) works.
+    Note: The full n-dimensional solver combines all columns simultaneously and
+    reduces them together, allowing the complete integer vector combination to emerge.
     ***********************************************************************************/
 
     function algInt(x, y, i)
@@ -794,15 +798,33 @@
 
       for (var i1 = 0, i2 = vt.length, t = 0; i1 < vt.length; i1++, i2--) { t = (y ** i1) * (x ** i2); if (i == i1) { r = t; } f1 += t * vt[i1]; } f2 = y ** vt.length; f1 /= f2; f2 = r / f2;
 
-      //Calc alignment f1+f2*sum=whole.
+      //Score current column first (c = 0) so we never jump to a worse alignment.
 
-      var rn = 0, n = vt[i], t = 0, e = 2 ** 24, found = false, inc = 1;
+      var curFrac = Math.abs(f1 - Math.round(f1)), bestScore = curFrac === 0 ? Infinity : 1 / curFrac, bestVal = vt[i];
+      var inc = vt[i] < 0 ? -1 : 1, absStep = Math.abs(f2), dirStep = f2 * inc;
 
-      if (f1 < 0) { f1 = -f1; f2 = -f2; } if (vt[i] < 0) { f2 = -f2; inc = -1; } //Allow signified direction.
+      //Evaluates the vector combination and rounding error of each step.
 
-      for (var c = 0; c < 1000 && !found; c++) { t = f1 + f2 * c; t -= t & -1; if (t > 0.5) { t = 1 - t } t = 1 / t; if (t > rn) { rn = t; n = vt[i]; } if (!(found = rn > e)) { vt[i] += inc; } }
+      function testStep(c) { if (!isFinite(c) || Math.abs(c) > 100000) { return; } c = Math.round(c); var val = f1 + dirStep * c, lastCol = Math.abs(Math.round(val)), frac = Math.abs(val - Math.round(val)), score = frac === 0 ? Infinity : 1 / frac; if (score > bestScore && score > lastCol) { bestScore = score; bestVal = vt[i] + inc * c; } }
 
-      vt[i] = n;
+      if (absStep > 0)
+      {
+        //Direct integer step search on column c (-200..200) regardless of how large dirStep (x^d) is.
+
+        for (var c = -200; c <= 200; testStep(c), c++);
+
+        //Convergent steps from splitAll() + calcF() for large column alignments.
+
+        for (var parts = new Number(absStep).splitAll(), k = 1, q = 0, qPrev = 0, m = 0; k <= parts.length; k++)
+        {
+          if ((q = (parts.calcF(k)).y) > 100000) { break; }
+          m = Math.round((Math.round(f1) - f1) / (dirStep * q - Math.round(dirStep * q) || 1));
+          testStep(q); testStep(-q); testStep(q * m); testStep(q * m + qPrev); testStep(q * m - qPrev);
+          qPrev = q;
+        }
+      }
+
+      vt[i] = bestVal;
 
       //Update dims.
 
@@ -1190,7 +1212,7 @@
 
       out.innerHTML += "Adding up the sums for B in the last row gives <div style='white-space:nowrap;display:inline-block;'>1&times;9 + <p style='color:#956C03;display:inline-block;'>4</p>&times;16 + <p style='color:#DD2C74;display:inline-block;'>6</p>&times;8 = 121</div>.<br /><br />";
 
-            out.innerHTML += "For PI, A = 3 : 6, 6, 6, 6, 6... (0D) and B = 1 : 9, 25, 49, 81, 121... (2D). Even though PI has no single finite vector, its convergents can still be folded into high-dimensional vector approximations using LLL lattice reduction, allowing us to map off-spine ratios.<br /><br />";
+      out.innerHTML += "For PI, A = 3 : 6, 6, 6, 6, 6... (0D) and B = 1 : 9, 25, 49, 81, 121... (2D). Even though PI has no single finite vector, its convergents can still be folded into high-dimensional vector approximations using LLL lattice reduction, allowing us to map off-spine ratios.<br /><br />";
 
       a = [ 3, 6, 6, 6, 6, 6 ]; b = [ 1, 9, 25, 49, 81, 121 ];
 
