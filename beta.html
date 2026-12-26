@@ -361,22 +361,28 @@
 
     function addParts(v, n)
     {
-      var t1 = "<p class='b'>" + v.val.a[0] + "</p>", t2 = "", str = "<div style='background-color: rgb(68, 43, 157);'>Receptacle Parts = <p class='b'>" + v.val.a + "</p><br /><br />", n = Math.min(n || v.val.a.length, v.val.a.length);
+      var a = v.val.a, b = v.val.b, t1 = "<span class='b'>" + a[0] + "</span>", t2 = "";
+      var str = "<div style='background-color: rgb(68, 43, 157);'>Reciprocal Parts = <span class='b'>" + a + "</span><br /><br />";
+      n = Math.min(n || a.length, a.length);
 
-      str += t1 + " = " + v.val.a[0] + "<br /><br />";
+      str += t1 + " = " + a[0] + "<br /><br />";
 
       for (var i = 1; i < n; i++)
       {
-        t1 = t1 + "+<p class='yu'>" + v.val.b[i - 1] + "</p>&div;"; str += t1 + "<p class='b'>" + v.val.a[i] + "</p>" + t2 + " = " + v.val.calc(0, i) + "<br />" + (i < (n - 1) ? "<br />" : "");
-        t1 += "(<p class='b'>" + v.val.a[i] + "</p>"; t2 += ")";
+        t1 += "+<span class='yu'>" + b[i - 1] + "</span>&div;"; str += t1 + "<span class='b'>" + a[i] + "</span>" + t2 + " = " + v.val.calc(0, i) + "<br />" + (i < (n - 1) ? "<br />" : ""); t1 += "(<span class='b'>" + a[i] + "</span>"; t2 += ")";
       }
 
-      return (str + (i < v.val.length ? "<div><input type='button' value='Add next part' onclick='addNextPart(this," + (n + 1) + ",[" + v.val.a + "],[" + v.val.b + "]);' /></div>" : "") + "</div>");
+      return (str + (n < a.length ? "<div><input type='button' value='Add next part' onclick='addNextPart(this," + (n + 1) + ",[" + a + "],[" + b + "]);' /></div>" : "") + "</div>");
     }
 
     function addNextPart(e, n, parts, b)
     {
-      var t = new Number(NaN).split(parts[0], b[0]), t1 = "<p class='b'>" + parts[0] + "</p>", o = "", t2 = ""; for (var i = 1; i < n; i++) { t = t.split(parts[i], b[i]); t1 = t1 + "+<p class='yu'>" + b[i - 1] + "</p>&div;"; o = t1 + "<p class='b'>" + parts[i] + "</p>" + t2 + " = "; t1 += "(<p class='b'>" + parts[i] + "</p>"; t2 += ")"; }
+      var t = new Number(NaN).split(parts[0], b[0]), t1 = "<span class='b'>" + parts[0] + "</span>", o = "", t2 = "";
+
+      for (var i = 1; i < n; i++)
+      {
+        t = t.split(parts[i], b[i]); t1 += "+<span class='yu'>" + b[i - 1] + "</span>&div;"; o = t1 + "<span class='b'>" + parts[i] + "</span>" + t2 + " = "; t1 += "(<span class='b'>" + parts[i] + "</span>"; t2 += ")";
+      }
 
       e.parentElement.innerHTML = "<br />" + o + t.calc() + (i < parts.length ? "<div><input type='button' value='Add next part' onclick='addNextPart(this," + (i + 1) + ",[" + parts + "],[" + b + "]);' /></div>" : "");
     }
@@ -443,51 +449,50 @@
     }
 
     /***********************************************************************************
-    Demonstrate how the process works in reverse.
+    Demonstrate how the fraction-to-parts process works in reverse (Euclidean division).
     ***********************************************************************************/
 
     function getPartsFract(dif, b)
     {
-      var dif = dif || 1, sc = b != undefined, o = document.getElementById("fRev"), curParts = [], t = [0, 0], fx = new Number(curFx) * dif, fy = new Number(curFy) * dif, r = 0, sw = true; if (dif == 1) { fractWork = o.innerHTML; }
+      var dif = dif || 1, sc = b != undefined, o = document.getElementById("fRev"), curParts = [], t = [0, 0], fx = new Number(curFx) * dif, fy = new Number(curFy) * dif, r = 0, sw = true, c1 = "", c2 = ""; if (dif == 1) { fractWork = o.innerHTML; }
 
-      var str = "<div style='background-color: rgb(68, 43, 157);'>To reverse the fraction <p class='r'>" + fx + "</p>&div;<p class='g'>" + fy + "</p> we just simply divide it and look at how many times it divides.";
+      var str = "<div style='background-color: rgb(68, 43, 157); padding: 10px;'><b>Breaking the Fraction Back Into Parts</b><br />To reverse the fraction <span class='r'>" + fx + "</span> &div; <span class='g'>" + fy + "</span>, we divide the top by the bottom, record the whole number part, and flip the remainder.<br />";
 
       while (t.length > 1)
       {
-        t = ((fx / fy) + "").split("."); curParts.push(t[0]);
+        t = ((fx / fy) + "").split("."); curParts.push(t[0]); c1 = sw ? "r" : "g"; c2 = sw ? "g" : "r";
 
-        str += "<br /><hr /><p class='" + (sw ? "r" : "g") + "'>" + fx + "</p>&div;<p class='" + (sw ? "g" : "r") + "'>" + fy + "</p> = <div style='white-space: nowrap; display: inline-block;'><p class='b'>" + t[0] + "</p>" + (t.length > 1 ? "." + t[1] : "") + "</div> the number of times it divides evenly is " + "<p class='b'>" + t[0] + "</p>, which makes our reciprocal parts <p class='b'>" + curParts + "</p>...<br />";
-
-        str += "Leave what does not fit " + "<p class='" + (sw ? "r" : "g") + "'>" + fx + "</p> - <p class='" + (sw ? "g" : "r") + "'>" + fy + "</p> &times; <p class='b'>" + curParts[curParts.length - 1] + "</p> = <p class='" + (sw ? "r" : "g") + "'>" + (r = (fx - fy * curParts[curParts.length - 1])) + "</p>";
+        str += "<hr /><b>Step " + curParts.length + ":</b> Divide <span class='" + c1 + "'>" + fx + "</span> &div; <span class='" + c2 + "'>" + fy + "</span> = <span class='b'>" + t[0] + "</span>" + (t.length > 1 ? "." + t[1] : "") + "<br />";
+        str += "&bull; Whole part: <span class='b'>" + t[0] + "</span> &rarr; Parts so far: <b><span class='b'>" + curParts + "</span></b><br />";
+        str += "&bull; Remainder left over: <span class='" + c1 + "'>" + fx + "</span> - (<span class='" + c2 + "'>" + fy + "</span> &times; <span class='b'>" + t[0] + "</span>) = <span class='" + c1 + "'>" + (r = (fx - fy * t[0])) + "</span><br />";
 
         fx = fy; fy = r;
 
-        if (sc) { str += " divided by B (Scale) <p class='" + (sw ? "r" : "g") + "'>" + fy + "</p>&div;<p class='yu'>" + b[curParts.length - 1] + "</p> = <p class='" + (sw ? "r" : "g") + "'>" + (fy /= b[curParts.length - 1]) + "</p>"; }
-        
-        str += " Next reciprocal part <p class='" + (sw ? "g" : "r") + "'> " + fx + "</p>&div;<p class='" + (sw ? "r" : "g") + "'>" + fy + "</p> = " + (fx/fy) + "<br /><br />Is also<br />";
+        if (sc) { str += "&bull; Divide remainder by Scale (B): <span class='" + c1 + "'>" + fy + "</span> &div; <span class='yu'>" + b[curParts.length - 1] + "</span> = <span class='" + c1 + "'>" + (fy /= b[curParts.length - 1]) + "</span><br />"; }
 
-        str += "<br />As one line: <p class='yu'>" + (sc ? b[curParts.length - 1] : 1) + "</p>&div;(<p class='b'>" + t[0] + "</p>" + (t[1] ? "." + t[1] : "") + "-<p class='b'>" + t[0] + "</p>) = " + (fx/fy) + "<br /><br />Which is also the same as how we divide a number to its next receptacle part.";
+        if (fy > 0)
+        {
+          str += "&bull; Flip remainder for next step: <span class='" + c2 + "'>" + fx + "</span> &div; <span class='" + c1 + "'>" + fy + "</span> = " + (fx / fy) + "<br />";
+          str += "<small><i>(Same as decimal form: <span class='yu'>" + (sc ? b[curParts.length - 1] : 1) + "</span> &div; (<span class='b'>" + t[0] + "</span>." + t[1] + " - <span class='b'>" + t[0] + "</span>) = " + (fx / fy) + ")</i></small><br />";
+        }
 
         sw = !sw;
       }
 
-      str += "<br /><hr /><p class='r'>The resulting fraction divides to zero and there are no more parts.</p>";
+      str += "<hr /><span class='r'><b>Done:</b> Remainder reaches zero—there are no more parts left.</span><br /><br />";
 
-      if (!sc) { str += "<br />When we take away the value before the decimal point and divide the value into one we are also asking how many times the value divides evenly to the next part without the fraction.<br /><br />"; }
+      if (!sc) { str += "Removing the whole number before the decimal and dividing what remains into 1 is the exact same operation used to find the receptacle parts in a number we are just using a fraction instead.<br /><br />"; }
 
-      if (dif > 1) { str += "The value we are left with before dividing into zero is <p class='b'>" + dif + "</p>. Dividing our enlarged fraction by <p class='b'>" + dif + "</p> results in the smallest fraction (<p class='r'>" + (curFx * dif) + "</p>&div;<p class='b'>" + dif + "</p>)&div;(<p class='g'>" + (curFy * dif) + "</p>&div;<p class='b'>" + dif + "</p>) is <p class='r'>" + curFx + "</p>&div;<p class='g'>" + curFy + "</p>"; }
+      if (dif > 1) { str += "Notice the last non-zero divisor before hitting zero was <span class='b'>" + dif + "</span>. Dividing both sides of our enlarged fraction by <span class='b'>" + dif + "</span> reduces it back to its smallest form: (<span class='r'>" + (curFx * dif) + "</span> &div; <span class='b'>" + dif + "</span>) &div; (<span class='g'>" + (curFy * dif) + "</span> &div; <span class='b'>" + dif + "</span>) = <b><span class='r'>" + curFx + "</span> &div; <span class='g'>" + curFy + "</span></b>.<br /><br />"; }
 
       if (!sc)
       {
         r = Math.floor(Math.random() * 10) + 7; fx = curFx * r; fy = curFy * r;
 
-        str += "<hr /><br />Additionally we can make both sides of the fraction larger by multiplying both sides by a random value like <p class='gr'>" + r + "</p>.<br /><br />";
-
-        str += "<p class='r'>" + curFx + "</p>&times<p class='gr'>" + r + "</p>&div;<p class='g'>" + curFy + "</p>&times<p class='gr'>" + r + "</p> is <p class='r'>" + fx + "</p>&div;<p class='g'>" + fy + "</p> = " + (fx / fy) + " Which still results in the same number value with a larger fraction.<br /><br />";
-
-        str += "Even though we made both sides of the fraction larger it will break down into the same parts. <input type='button' value='Reverse fraction " + fx + "&div;" + fy + "' onclick='getPartsFract(" + r + ");' /><br /><br />";
-
-        str += "The parts then add back to the smallest possible fraction. ";
+        str += "<hr /><b>Try Enlarging Both Sides:</b><br />We can multiply both top and bottom by a random factor like <span class='gr'>" + r + "</span>:<br />";
+        str += "(<span class='r'>" + curFx + "</span> &times; <span class='gr'>" + r + "</span>) &div; (<span class='g'>" + curFy + "</span> &times; <span class='gr'>" + r + "</span>) = <b><span class='r'>" + fx + "</span> &div; <span class='g'>" + fy + "</span></b> = " + (fx / fy) + " (same decimal value, larger numbers).<br /><br />";
+        str += "Even with larger numbers, it still breaks down into the exact same parts: <input type='button' value='Reverse fraction " + fx + "&div;" + fy + "' onclick='getPartsFract(" + r + ");' /><br /><br />";
+        str += "<div class='gr'><b>How Fraction Reduction (GCD) Works:</b> Whatever common factor we multiplied both sides by (<span class='gr'>" + r + "</span>) is always the last non-zero number left right before hitting zero. If the fraction is already in its smallest form, that last number is 1. Dividing both sides by this Greatest Common Divisor (GCD) always shrinks any fraction to its smallest.</div><br />";
       }
 
       o.innerHTML = str + "<input type='button' value='Go back to adding parts to fraction' onclick='bAddPartsFract()' /></div><br />"; o.scrollIntoView();
@@ -499,126 +504,86 @@
     Show how we get the parts of an number.
     ***********************************************************************************/
 
-    function getParts(v, n, b, PI)
+    function renderPartStep( v, i, b, exp, PI )
     {
-      var str = "<div style='background-color: rgb(68, 43, 157);'>", exp = v + "", sc = b != undefined, bn = 1, t = [];
-        
-      if(PI){ str += "When we divide PI into parts we end up with partial sums that are too big in size. Instead of taking the full part away we only take <p class='b'>6</p> away after the first rational part.<hr /><br />"; }  
-        
-      for (var i = 0, r = v.reValue(); i < n; i++)
+      var sc = b != undefined, r = v.reValue(), t = ( r + "" ).split( "." ), dec = ( t.length > 1 ? "." + t[ 1 ] : "" );
+      var bn = sc ? b[ Math.min( b.length - 1, i ) ] : 1, take = ( !PI || r < 4 ) ? ( r & -1 ) : 6, str = "";
+
+      str += "The value before the decimal point of <span class='b'>" + t[ 0 ] + "</span>" + dec + " is <span class='b'>" + t[ 0 ] + "</span>, ";
+
+      if ( !PI || r < 4 )
       {
-        t = (r + "").split(".");
-
-        str += "The value before the decimal point of <div style='white-space: nowrap; display: inline-block;'><p class='b'>" + t[0] + "</p>" + (t.length > 1 ? "." + t[1] : "") + " is <p class='b'>" + t[0] + "</p>, ";
-        
-        if(!PI || r < 4)
-        {
-          str += "which makes our reciprocal parts <p class='b'>" + (v.length != 0 ? v.a + "," : "") + t[0] + "</p></div>...<br />";
-          
-          bn = sc ? b[Math.min(b.length - 1, i)] : 1; v = v.split(r & -1, bn); r -= r & -1;
-
-          str += "We take away the value before the decimal point, leaving " + r + ".<br />";
-
-          exp = "<p class='yu'>" + bn + "</p>&div;(" + exp + "-<p class='b'>" + t[0] + "</p>)";
-        }
-        else
-        {
-          str += "Instead we only take <p class='b'>6</p> away which makes our reciprocal parts <p class='b'>" + (v.length != 0 ? v.a + "," : "") + "6</p></div>...<br />";
-          
-          bn = sc ? b[Math.min(b.length - 1, i)] : 1; v = v.split(6, bn); r -= 6;
-
-          str += "We take away <p class='b'>6</p>, leaving " + r + ".<br /><br />As long as the value we are dividing into is larger we can divide to the next part.<br />";
-
-          exp = "<p class='yu'>" + bn + "</p>&div;(" + exp + "-<p class='b'>6</p>)";
-        }
-        
-        if (v == 0)
-        {
-          if (r != 0)
-          {
-            str += "<br />The remaining value " + r + " can not be divided to any more parts as we have reached the end of accuracy of a float64 number.<br />";
-            str += "Note values past this range limit 2<sup>53</sup> that extend past the size of our float64 value are incomplete or partial.<br /><br />";
-          }
-          else
-          {
-            str += "The remaining value " + r + " can not be divided to any more parts.";
-          }
-
-          str += "<hr />" + exp + " = " + v.reValue() + "<hr />";
-
-          return (str + "</div>");
-        }
-
-        if (sc)
-        {
-          str += "We divide the value into Scale B = ";
-          for (var i2 = 0; i2 < b.length; i2++) { str += i2 == Math.min(b.length - 1, i) ? "<p class='yu'>" + b[i2] + "</p>," : b[i2] + ","; }
-          str += "<br /><p class='yu'>" + bn + "</p>&div;" + r + " = " + (r = bn / r) + "<br /><br />";
-        }
-        else { str += "We divide the value into one to find the next reciprocal part <p class='yu'>1</p>&div;" + r + " = " + (r = 1 / r) + "<br /><br />"; }
-
-        str += "As one line: <p class='yu'>" + bn + "</p>&div;(<p class='b'>" + t[0] + "</p>" + (t.length > 1 ? "." + t[1] : "") + "-<p class='b'>" + t[0] + "</p>) = " + r + "<br /><br >";
-
-        str += "<hr />Combined: " + exp + " = " + v.reValue() + "<hr /><br />";
-      }
-
-      return (str + (v != 0 ? "<div><input type='button' value='Find next part' onclick='getNextPart(this, " + v.r[0] + ",[" + v.a + "]," + (sc ? "[" + b + "]" : "undefined") + ",\"" + exp.replace(/'/g, "\\\"") + "\"," + PI + ")'></div>" : "") + "</div>");
-    }
-
-    function getNextPart(e, v, parts, b, exp, PI)
-    {
-      exp = exp.replace(/"/g, "'");
-
-      var str = "", sc = b != undefined, t = []; for (var i = 0; i < parts.length; v = v.split(parts[i], sc ? b[Math.min(b.length - 1, i)] : 1), i++); var r = v.reValue(); t = (r + "").split(".");
-
-      str += "The value before the decimal point of <div style='white-space: nowrap; display: inline-block;'><p class='b'>" + t[0] + "</p>" + (t.length > 0 ? "." + t[1] : "") + "</div> is <div style='white-space: nowrap; display: inline-block;'><p class='b'>" + t[0] + "</p>, ";
-
-      if(!PI || r < 4)
-      {
-        str += "which makes our reciprocal parts <p class='b'>" + (v.length != 0 ? v.a + "," : "") + t[0] + "</p></div>...<br />";
-          
-        bn = sc ? b[Math.min(b.length - 1, i)] : 1; v = v.split(r & -1, bn); r -= r & -1;
-
+        str += "which makes our reciprocal parts <span class='b'>" + ( v.length != 0 ? v.a + "," : "" ) + t[ 0 ] + "</span>...<br />";
+        v = v.split( take, bn ); r -= take;
         str += "We take away the value before the decimal point, leaving " + r + ".<br />";
-
-        exp = "<p class='yu'>" + bn + "</p>&div;(" + exp + "-<p class='b'>" + t[0] + "</p>)";
+        exp = "<span class='yu'>" + bn + "</span>&div;(" + exp + "-<span class='b'>" + t[ 0 ] + "</span>)";
       }
       else
       {
-        str += "Instead we only take <p class='b'>6</p> away which makes our reciprocal parts <p class='b'>" + (v.length != 0 ? v.a + "," : "") + "6</p></div>...<br />";
-          
-        bn = sc ? b[Math.min(b.length - 1, i)] : 1; v = v.split(6, bn); r -= 6;
-
-        str += "We take away <p class='b'>6</p>, leaving " + r + ".<br /><br />As long as the value we are dividing into is larger we can divide to the next part.<br />";
-
-        exp = "<p class='yu'>" + bn + "</p>&div;(" + exp + "-<p class='b'>6</p>)";
+        str += "instead we only take <span class='b'>6</span> away, which makes our reciprocal parts <span class='b'>" + ( v.length != 0 ? v.a + "," : "" ) + "6</span>...<br />";
+        v = v.split( 6, bn ); r -= 6;
+        str += "We take away <span class='b'>6</span>, leaving " + r + ".<br /><br />As long as the value we are dividing into is larger, we can divide to the next part.<br />";
+        exp = "<span class='yu'>" + bn + "</span>&div;(" + exp + "-<span class='b'>6</span>)";
       }
 
-      if (v == 0)
+      if ( v == 0 )
       {
-        if (r != 0)
+        if ( r != 0 )
         {
-          str += "<br />The remaining value " + r + " can not be divided to any more parts as we have reached the end of accuracy of a float64 number.<br />";
-          str += "Note values past this range limit 2<sup>53</sup> that extend past the size of our float64 value are incomplete or partial.<br /><br />";
+          str += "<br />The remaining value " + r + " cannot be divided into any more parts as we have reached the accuracy limit of a float64 number.<br />";
+          str += "Note: Values past this 2<sup>53</sup> limit that extend beyond float64 precision are incomplete or partial.<br /><br />";
         }
         else
         {
-          str += "The remaining value " + r + " can not be divided to any more parts.<br /><br />";
+          str += "The remaining value " + r + " cannot be divided into any more parts.<br /><br />";
         }
+        str += "<hr />" + exp + " = " + v.reValue() + "<hr />";
+        return ( { v: v, exp: exp, str: str, done: true } );
       }
-      if (sc)
+
+      if ( sc )
       {
-        str += "We divide the value into Scale B = ";
-        for (var i2 = 0; i2 < b.length; i2++) { str += i2 == Math.min(b.length - 1, i) ? "<p class='yu'>" + b[i2] + "</p>," : b[i2] + ","; }
-        str += "<br /><p class='yu'>" + bn + "</p>&div;" + r + " = " + (r = bn / r) + "<br /><br />";
+        var bList = [];
+        for ( var i2 = 0; i2 < b.length; i2++ ) { bList.push( i2 == Math.min( b.length - 1, i ) ? "<span class='yu'>" + b[ i2 ] + "</span>" : b[ i2 ] ); }
+        str += "We divide the value into Scale B = " + bList.join( "," ) + "<br /><span class='yu'>" + bn + "</span>&div;" + r + " = " + ( r = bn / r ) + "<br /><br />";
       }
-      else { str += "We divide the value into one to find the next reciprocal part <p class='yu'>1</p>&div;" + r + " = " + (r = 1 / r) + "<br /><br />"; }
+      else
+      {
+        str += "We divide the value into one to find the next reciprocal part: <span class='yu'>1</span>&div;" + r + " = " + ( r = 1 / r ) + "<br /><br />";
+      }
 
-      str += "As one line: <p class='yu'>" + bn + "</p>&div;(<p class='b'>" + t[0] + "</p>" + (t.length > 1 ? "." + t[1] : "") + "-<p class='b'>" + t[0] + "</p>) = " + r + "<br /><br >";
-
+      str += "As one line: <span class='yu'>" + bn + "</span>&div;(<span class='b'>" + t[ 0 ] + "</span>" + dec + "-<span class='b'>" + t[ 0 ] + "</span>) = " + r + "<br /><br />";
       str += "<hr />Combined: " + exp + " = " + v.reValue() + "<hr /><br />";
 
-      e.parentElement.innerHTML = str + (v != 0 ? "<div><input type='button' value='Find next part' onclick='getNextPart(this, " + v.r[0] + ",[" + v.a + "]," + (sc ? "[" + b + "]" : "undefined") + ",\"" + exp.replace(/'/g, "\\\"") + "\"," + PI + ")'></div>" : "");
+      return ( { v: v, exp: exp, str: str, done: false } );
+    }
+
+    function getParts( v, n, b, PI )
+    {
+      var str = "<div style='background-color: rgb(68, 43, 157);'>", exp = v + "", sc = b != undefined;
+
+      if ( PI ) { str += "When we divide PI into parts, we end up with partial sums that are too big in size. Instead of taking the full part away, we only take <span class='b'>6</span> away after the first rational part.<hr /><br />"; }
+
+      for ( var i = 0; i < n; i++ )
+      {
+        var step = renderPartStep( v, i, b, exp, PI );
+        v = step.v; exp = step.exp; str += step.str;
+        if ( step.done ) { return ( str + "</div>" ); }
+      }
+
+      return ( str + ( v != 0 ? "<div><input type='button' value='Find next part' onclick='getNextPart(this, " + v.r[ 0 ] + ",[" + v.a + "]," + ( sc ? "[" + b + "]" : "undefined" ) + ",\"" + exp.replace( /'/g, "\\\"" ) + "\"," + PI + ")'></div>" : "" ) + "</div>" );
+    }
+
+    function getNextPart( e, v, parts, b, exp, PI )
+    {
+      exp = exp.replace( /"/g, "'" );
+      var sc = b != undefined;
+      for ( var i = 0; i < parts.length; v = v.split( parts[ i ], sc ? b[ Math.min( b.length - 1, i ) ] : 1 ), i++ );
+
+      var step = renderPartStep( v, i, b, exp, PI );
+      v = step.v; exp = step.exp;
+
+      e.parentElement.innerHTML = step.str + ( !step.done && v != 0 ? "<div><input type='button' value='Find next part' onclick='getNextPart(this, " + v.r[ 0 ] + ",[" + v.a + "]," + ( sc ? "[" + b + "]" : "undefined" ) + ",\"" + exp.replace( /'/g, "\\\"" ) + "\"," + PI + ")'></div>" : "" );
     }
 
     /***********************************************************************************
@@ -920,13 +885,13 @@
 
     function spPat(target)
     {
-      var str = "Using the above method, if all receptacle parts have a value of 1, we end up with the sum of the Fibonacci sequence, as the two prior numbers are added the same way times the parts. The Fibonacci sequence forms a perfect spiral and calculates the golden ratio, as well as a golden rectangle.<br /><br />";
+      var str = "Using the above method, if all reciprocal parts have a value of 1, we end up with the Fibonacci sequence, as the two prior numbers are added together times the parts. The Fibonacci sequence forms a perfect spiral and calculates the golden ratio, as well as the golden rectangle.<br /><br />";
 
       str += "<img src='docs/bg/fig1.jpg' style='width:100%;max-width:1964px;' /><br /><br />";
 
-      str += "The pentagram also calculates the golden ratio and is also found in penrose tiling. The golden ratio is the most irreducible value with each part as close together as possible, while all other ratios are less irrational and have receptacle parts grater than 1 per part.<br /><br />";
+      str += "The pentagram also calculates the golden ratio and is found in Penrose tiling. Because all of its reciprocal parts are 1, the golden ratio is the most irreducible number with its parts packed as closely together as possible—while all other irrational numbers have reciprocal parts greater than 1.<br /><br />";
 
-      if (!isPhi) { str += "Would you like to switch to the golden ratio to see this in detail <input type='button' onclick='showPHI();' value='Calc the Golden Ratio' /><br /><br />"; }
+      if (!isPhi) { str += "Would you like to switch to the golden ratio to see this in detail? <input type='button' onclick='showPHI();' value='Calc the Golden Ratio' /><br /><br />"; }
 
       if (arguments.length == 0) { return (str); } target.innerHTML = str;
     }
