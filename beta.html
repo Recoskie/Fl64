@@ -1190,7 +1190,7 @@
 
       out.innerHTML += "Adding up the sums for B in the last row gives <div style='white-space:nowrap;display:inline-block;'>1&times;9 + <p style='color:#956C03;display:inline-block;'>4</p>&times;16 + <p style='color:#DD2C74;display:inline-block;'>6</p>&times;8 = 121</div>.<br /><br />";
 
-      out.innerHTML += "For PI, A = 3 : 6, 6, 6, 6, 6... (0D) and B = 1 : 9, 25, 49, 81, 121... (2D). Even though PI has no single finite vector, its convergents can still be folded into high-dimensional vector approximations using LLL lattice reduction.<br /><br />";
+            out.innerHTML += "For PI, A = 3 : 6, 6, 6, 6, 6... (0D) and B = 1 : 9, 25, 49, 81, 121... (2D). Even though PI has no single finite vector, its convergents can still be folded into high-dimensional vector approximations using LLL lattice reduction, allowing us to map off-spine ratios.<br /><br />";
 
       a = [ 3, 6, 6, 6, 6, 6 ]; b = [ 1, 9, 25, 49, 81, 121 ];
 
@@ -1200,11 +1200,13 @@
 
       out.innerHTML += "The values for B can also be calculated quickly as odd squares: <p class='yu'>1&times;1=1</p>, 1+2=3, <p class='yu'>3&times;3=9</p>, 3+2=5, <p class='yu'>5&times;5=25</p>, 5+2=7, <p class='yu'>7&times;7=49</p>, 7+2=9, <p class='yu'>9&times;9=81</p>, 9+2=11...";
 
-      out.innerHTML += "<h1>4. Fraction Series &amp; Universal Unification</h1>";
+      out.innerHTML += "<h1>4. Fraction Series &amp; Folding Into Generalized Form</h1>";
 
-      out.innerHTML += "Every algebraic vector can be expanded into a <b>fraction series</b>, and every off-spine transcendental also exists as a fraction series and a generalized expansion&mdash;making fraction series the universal bridge between both worlds.<br /><br />";
+      out.innerHTML += "Every vector can be expanded into a <b>fraction series</b>, and every off-spine transcendental also exists as a fraction series and a generalized expansion&mdash;making fraction series the universal bridge between both worlds.<br /><br />";
 
-      out.innerHTML += "For example, PI can be written as an alternating fraction series:<br /><br />";
+      out.innerHTML += "Although adding in B (Scale) to choose different numbers other than 1 to divide or sum parts by seems extremely simple, it has big implications.<br /><br />";
+
+      out.innerHTML += "For example, PI starts as Leibniz's alternating fraction series:<br /><br />";
 
       out.innerHTML += "4&div;1 - 4&div;3 + 4&div;5 - 4&div;7 + 4&div;9 - 4&div;11... = 3.1415926535.<br /><br />";
 
@@ -1217,14 +1219,27 @@
       out.innerHTML += "<p class='r'>4&div;9 - 4&div;11</p> = 8&div;99<br />";
       out.innerHTML += "<p class='g'>4&div;13 - 4&div;15</p> = 8&div;195<br /><br />";
 
-      out.innerHTML += "This creates the fraction series 8&div;3 + 8&div;35 + 8&div;99 + 8&div;195... = 3.1415926535, where each denominator follows a 2D quadratic pattern:<br /><br />";
+      out.innerHTML += "This creates the fraction series 8&div;3 + 8&div;35 + 8&div;99 + 8&div;195... = 3.1415926535, where each denominator follows a 2D quadratic pattern (3 + 16k + 16k<sup>2</sup>):<br /><br />";
 
-      out.innerHTML += "3 + 16&times;<p class='yu'>0</p> + 16&times;16&times;<p class='yu'>0</p> = 3<br />";
-      out.innerHTML += "3 + 16&times;<p class='yu'>1</p> + 16&times;16&times;<p class='yu'>1</p> = 35<br />";
-      out.innerHTML += "3 + 16&times;<p class='yu'>2</p> + 16&times;16&times;<p class='yu'>2</p> = 99<br />";
-      out.innerHTML += "3 + 16&times;<p class='yu'>3</p> + 16&times;16&times;<p class='yu'>3</p> = 195<br /><br />";
+      out.innerHTML += "3 + 16&times;<p class='yu'>0</p> + 16&times;<p class='yu'>0</p><sup>2</sup> = 3<br />";
+      out.innerHTML += "3 + 16&times;<p class='yu'>1</p> + 16&times;<p class='yu'>1</p><sup>2</sup> = 35<br />";
+      out.innerHTML += "3 + 16&times;<p class='yu'>2</p> + 16&times;<p class='yu'>2</p><sup>2</sup> = 99<br />";
+      out.innerHTML += "3 + 16&times;<p class='yu'>3</p> + 16&times;<p class='yu'>3</p><sup>2</sup> = 195<br /><br />";
 
-      out.innerHTML += "Fast PI algorithms work by combining terms into larger chunks (kth terms) and reducing each fraction&mdash;the exact same principle behind folding fraction series into generalized continued fractions.<br /><br />";
+      out.innerHTML += "<h2>How That Fraction Series Folds Into A = 3 : 6, 6, 6... and B = 1 : 9, 25, 49...</h2>";
+
+      out.innerHTML += "Using Euler's fraction-folding rule, any two subtracting fractions fold into a single continued-fraction step: <b>(1&div;u) - (1&div;v) = 1 &div; (u + u<sup>2</sup> &div; (v - u))</b>.<br /><br />";
+
+      out.innerHTML += "1. First, pull out the whole integer seed <b>a<sub>0</sub> = 3</b> from PI (4 - 1 = 3), leaving initial numerator <b>b<sub>0</sub> = 1</b>.<br /><br />";
+
+      out.innerHTML += "2. Because every consecutive odd denominator steps by <b>v - u = 2</b> (1 &rarr; 3 &rarr; 5 &rarr; 7...), scaling by 3 locks every denominator <b>A</b> to a constant <b>3 &times; 2 = 6</b> (0D):<br /><br />";
+
+      out.innerHTML += "&bull; Step 1 (u = 3): A<sub>1</sub> = <p class='b'>6</p>, &nbsp; B<sub>1</sub> = 3<sup>2</sup> = <p class='yu'>9</p><br />";
+      out.innerHTML += "&bull; Step 2 (u = 5): A<sub>2</sub> = <p class='b'>6</p>, &nbsp; B<sub>2</sub> = 5<sup>2</sup> = <p class='yu'>25</p><br />";
+      out.innerHTML += "&bull; Step 3 (u = 7): A<sub>3</sub> = <p class='b'>6</p>, &nbsp; B<sub>3</sub> = 7<sup>2</sup> = <p class='yu'>49</p><br />";
+      out.innerHTML += "&bull; Step 4 (u = 9): A<sub>4</sub> = <p class='b'>6</p>, &nbsp; B<sub>4</sub> = 9<sup>2</sup> = <p class='yu'>81</p><br /><br />";
+
+      out.innerHTML += "This proves why the alternating series collapses directly into <b>A = 3 : 6, 6, 6, 6... (0D)</b> and <b>B = 1 : 9, 25, 49, 81... (2D odd squares)</b>.<br /><br />";
 
       out.innerHTML += "Not all generalized expansions can be paired into alternating subtractions, which is why the generalized form is the most complete representation&mdash;covering algebraic roots, trigonometric functions (sine and cosine), Taylor series, and off-spine transcendentals alike.<br /><br />";
 
