@@ -800,27 +800,22 @@
 
       //Score current column first (c = 0) so we never jump to a worse alignment.
 
-      var curFrac = Math.abs(f1 - Math.round(f1)), bestScore = curFrac === 0 ? Infinity : 1 / curFrac, bestVal = vt[i];
-      var inc = vt[i] < 0 ? -1 : 1, absStep = Math.abs(f2), dirStep = f2 * inc;
+      var curFrac = Math.abs(f1 - Math.round(f1)), curPrec = curFrac === 0 ? Infinity : 1 / curFrac, bestScore = 0, bestVal = vt[i];
+      var inc = vt[i] < 0 ? -1 : 1, step = f2 * inc, re = f1 - Math.round(f1), fStep = Math.abs(step - Math.round(step));
 
       //Evaluates the vector combination and rounding error of each step.
 
-      function testStep(c) { if (!isFinite(c) || Math.abs(c) > 100000) { return; } c = Math.round(c); var val = f1 + dirStep * c, lastCol = Math.abs(Math.round(val)), frac = Math.abs(val - Math.round(val)), score = frac === 0 ? Infinity : 1 / frac; if (score > bestScore && score > lastCol) { bestScore = score; bestVal = vt[i] + inc * c; } }
+      function testStep(c) { if (!isFinite(c) || Math.abs(c) > 100000) { return; } c = Math.round(c); var val = f1 + step * c, frac = Math.abs(val - Math.round(val)), prec = frac === 0 ? Infinity : 1 / frac, score = prec / (1 + Math.abs(c)); if (prec > curPrec && prec > 2 && score > bestScore) { bestScore = score; bestVal = vt[i] + inc * c; } }
 
-      if (absStep > 0)
+      if (fStep > 1e-12)
       {
-        //Direct integer step search on column c (-200..200) regardless of how large dirStep (x^d) is.
+        //Use parts.fy convergents directly from splitAll() starting at fy[0] = 1 and combine convergent pairs (m*q1 + sub*q2)
 
-        for (var c = -200; c <= 200; testStep(c), c++);
-
-        //Convergent steps from splitAll() + calcF() for large column alignments.
-
-        for (var parts = new Number(absStep).splitAll(), k = 1, q = 0, qPrev = 0, m = 0; k <= parts.length; k++)
+        for (var fy = (new Number(fStep).splitAll()).fy, j = 0, q1 = 0, s1 = 0, m = 0, k = 0, q2 = 0, s2 = 0, sub = 0; j < fy.length; j++)
         {
-          if ((q = (parts.calcF(k)).y) > 100000) { break; }
-          m = Math.round((Math.round(f1) - f1) / (dirStep * q - Math.round(dirStep * q) || 1));
-          testStep(q); testStep(-q); testStep(q * m); testStep(q * m + qPrev); testStep(q * m - qPrev);
-          qPrev = q;
+          if ((q1 = fy[j]) > 100000) { break; } s1 = step * q1 - Math.round(step * q1); m = Math.abs(s1) > 1e-14 ? Math.round(-re / s1) : 0; testStep(q1); testStep(-q1); testStep(m * q1);
+
+          for (k = 0; k < j; k++) { q2 = fy[k]; s2 = step * q2 - Math.round(step * q2); if (Math.abs(s2) > 1e-14) { sub = Math.round(-(re + m * s1) / s2); testStep(m * q1 + sub * q2); } }
         }
       }
 
