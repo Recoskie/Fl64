@@ -1294,144 +1294,183 @@
     Note sq=true use a random square else use a random 2D vector ratio.
     ***********************************************************************************/
 
-    function solve2D(sq,cp)
+    function fmtSeq(arr, cls, splitIdx)
     {
-      var o = document.getElementById("seq"), v = 0, ve = [], f = [-1,0], r = [], eq = "";
+      var h = "<p class='" + cls + "'>";
+      if(splitIdx > 0)
+      {
+        h += arr.slice(0, splitIdx).join("</p>,<p class='" + cls + "'>") + "</p> : <p class='" + cls + "'>";
+      }
+      return h + arr.slice(splitIdx).join("</p>,<p class='" + cls + "'>") + "</p>...";
+    }
+
+    function showDivs(v, endIdx)
+    {
+      var h = "Value=" + (v.r[0] + 0).toFixed(5) + "<br />";
+      for(var i = 0; i <= endIdx && i < v.a.length; i++)
+      {
+        h += "<p class='yu'>" + (v.b[i] + 0).toFixed(5) + "</p>&div;(" + (v.r[i] + 0).toFixed(5) + "-<p class='b'>" + v.a[i] + "</p>)=" + (v.r[i+1] + 0).toFixed(5) + "<br />";
+      }
+      return h + "<br />";
+    }
+
+    function solve2D(sq, cp)
+    {
+      var o = document.getElementById("seq"), v = 0, ve = [], f = [-1, 0], r = [], eq = "",
+          v1 = 0, v2 = 0, v3 = 0, q = false, a = [], b = [], sect = [], rc = 0, bm = 0, s = 0,
+          m = 0, idx = 1, i = 0, rem = 0, recA = 0, aFrac = [], bFrac = [], vFrac = 0, vecVal = 0, vecParts = [];
 
       if(sq)
       {
-        var v1 = 0, v2 = 0, v3 = 0, q = false, v = 0;
-        while(f[0] == -1){ q = Math.floor(Math.random() * 2) == 1; v1 = Math.floor(Math.random() * 29 + 2); v2 = Math.floor(Math.random() * 29 + 1); v3 = Math.floor(Math.random() * 29 + 2); v = (v1**0.5)+(q ? v2:0); v = cp ? v/v3:v; f = match2D(r = v.splitAll().r); }
-        
-        o.innerHTML = eq = (cp ? "(":"") + "&radic;" + v1 + (q ? "+" + v2 : "") + (cp ? ")&div;"+v3:"") + " = " + v + "<br /><br />";
+        while(f[0] == -1) { q = Math.floor(Math.random() * 2) == 1; v1 = Math.floor(Math.random() * 29 + 2); v2 = Math.floor(Math.random() * 29 + 1); v3 = Math.floor(Math.random() * 29 + 2); v = (v1 ** 0.5) + (q ? v2 : 0); v = cp ? v / v3 : v; f = match2D(r = v.splitAll().r); }
+
+        o.innerHTML = eq = (cp ? "(" : "") + "&radic;" + v1 + (q ? "+" + v2 : "") + (cp ? ")&div;" + v3 : "") + " = " + v + "<br /><br />";
       }
       else
       {
-        v = new vect(cp ? Math.floor(Math.random()*9+2) : 1,Math.round(Math.random()*9+1),Math.round(Math.random()*9+1)); f = match2D(r = v.pv.splitAll().r);
-        
-        while(v.zero || f[0] == -1) { v = new vect(cp ? Math.floor(Math.random()*9+2) : 1,Math.round(Math.random()*9+1),Math.round(Math.random()*9+1)); f = match2D(r = v.pv.splitAll().r); }
+        do { v = new vect(cp ? Math.floor(Math.random() * 9 + 2) : 1, Math.round(Math.random() * 9 + 1), Math.round(Math.random() * 9 + 1)); f = match2D(r = v.pv.splitAll().r); } while(v.zero || f[0] == -1);
 
-        o.innerHTML = eq = "2D vector ratio " + (ve=v.v) + " = " + (v=v.pv) + "<br /><br />";
+        o.innerHTML = eq = "2D vector ratio " + (ve = v.v) + " = " + (v = v.pv) + "<br /><br />";
       }
 
-      //Show how to find it.
+      //Show how to find it from the value only.
 
       o.innerHTML += "<hr /><h3>Finding generalized expansion from the value only</h3><hr />";
 
-      var a = [], b = [], sect = [], s = 0, bm = f[0] == 0 ? 1 : f[1]-1;
-      
-      for(var i = -1, e = f[1];i < e;)
+      bm = f[0] == 0 ? 1 : f[1] - 1;
+
+      for(i = -1; i < f[1];)
       {
-        if(i>=0)
+        if(i >= 0)
         {
-          a[i] = r[i] & -1; b[i] = 1; if(i >= f[0]) { sect.push(a[i]); } o.innerHTML += "<p class='yu'>1</p>&div;(" + r[i].toFixed(5) + "-<p class='b'>" + a[i] + "</p>)=";
+          a[i] = r[i] & -1; b[i] = 1; if(i >= f[0]) { sect.push(a[i]); } o.innerHTML += "<span class='yu'>1</span>&div;(" + r[i].toFixed(5) + "-<span class='b'>" + a[i] + "</span>)=";
         }
         else { o.innerHTML += "Value="; }
 
-        i+=1; o.innerHTML += "<p class='" + ((i==f[0]||i==f[1]) ? "r" : (i==bm ? "gr" : "")) + "' style='display:inline-block;'>" + r[i].toFixed(5) + "</p><br />";
+        i += 1; o.innerHTML += "<span class='" + ((i == f[0] || i == f[1]) ? "r" : (i == bm ? "gr" : "")) + "'>" + r[i].toFixed(5) + "</span><br />";
       }
 
-      a=a.concat(sect);for(;i < a.length;b[i++]=1);
-        
-      o.innerHTML += "<br /><table border='1px'><tr><td>A</td><td><p class='b'>" + a.join("</p></td><td><p class='b'>") + "</td></tr><tr><td>B</td><td><p class='yu'>" + b.join("</p></td><td><p class='yu'>") + "</td></tr></table><br />";
-        
-      o.innerHTML += "The value <p class='r'>" + r[f[0]].toFixed(5) + "</p> recurs between parts <p class='b'>" + sect + "</p>.<br />";
+      a = a.concat(sect); for(; i < a.length; b[i++] = 1);
 
-      o.innerHTML += "Since the value matches between parts <p class='b'>" + sect + "</p> then the parts <p class='b'>" + sect + "</p> recur forever in 2D ratio.<br />";
-        
-      var s = (f[0] == 0 ? r[f[0]]/r[bm] : r[bm]/r[f[0]]).limit(1/99999).getFract();
-      o.innerHTML += "Solving for B <p class='gr'>" + (f[0] == 0 ? r[f[0]] : r[bm]).toFixed(5) + "</p>&div;<p class='r'>" + (f[0] != 0 ? r[f[0]] : r[bm]).toFixed(5) + "</p> = " + (s+0).toFixed(5) + ".<br />";
+      o.innerHTML += "<br />A=" + fmtSeq(a, "b", f[0]) + "<br />B=" + fmtSeq(b, "yu", f[0]) + "<br /><br />";
 
-      o.innerHTML += "Gives us " + s + " and by setting B to " + s + " while finding the next part lines up the recurrence.<br /><br />";
+      o.innerHTML += "The value <span class='r'>" + r[f[0]].toFixed(5) + "</span> recurs between parts <span class='b'>" + sect + "</span>.<br />";
 
-      f[0]-=1;
+      o.innerHTML += "Since the value matches between parts <span class='b'>" + sect + "</span> then the parts <span class='b'>" + sect + "</span> recur forever in 2D ratio.<br />";
 
-      v = v.split(v.reValue()&-1,f[0] <= 0 ? s : 1); while( v != 0 && v.length < 11 ){ v = v.split(v.reValue()&-1,f[0] <= v.length ? s : 1); } a = v.a; b = v.b; a[a.length-1] = a[a.length-2]; b[a.length-1] = b[a.length-2]; r = v.r;
+      s = (f[0] == 0 ? (rc = r[f[0]]) / r[bm] : (rc = r[bm]) / r[f[0]]).limit(1 / 99999).getFract();
+      o.innerHTML += "Solving for B <span class='gr'>" + (f[0] == 0 ? r[f[0]] : r[bm]).toFixed(5) + "</span>&div;<span class='r'>" + (f[0] != 0 ? r[f[0]] : r[bm]).toFixed(5) + "</span> = " + (s + 0).toFixed(5) + ".<br />";
 
-      for(var i=f[0]+2;i < a.length && a[i] == a[i-1];i++); for(;a.length>=i;v=v.remove(),a.pop(),b.pop()); for(var i = 0;i <= (f[0]+1);i++)
+      o.innerHTML += "Gives us " + s + " and by setting B to " + s + " while finding the next part lines up the recurrence <span class='gr'>" + rc.toFixed(5) + "</span> without the additional parts <span class='b'>" + sect + "</span> occurring between the recurrence.<br /><br />";
+
+      f[0] -= 1;
+
+      v = v.split(v.reValue() & -1, f[0] <= 0 ? s : 1); while(v != 0 && v.length < 11) { v = v.split(v.reValue() & -1, f[0] <= v.length ? s : 1); } a = v.a; b = v.b; a[a.length - 1] = a[a.length - 2]; b[a.length - 1] = b[a.length - 2];
+
+      for(i = f[0] + 2; i < a.length && a[i] == a[i - 1]; i++); for(; a.length >= i; v = v.remove(), a.pop(), b.pop());
+
+      o.innerHTML += showDivs(v, f[0] + 1);
+      o.innerHTML += "A=" + fmtSeq(a, "b", f[0]) + "<br />B=" + fmtSeq(b, "yu", f[0]) + "<br /><br />";
+
+      //Convert fractional B into whole-numbered A and B.
+
+      if(s.y != 1)
       {
-        o.innerHTML += "<p class='yu'>" + v.b[i].toFixed(5) + "</p>&div;(" + r[i].toFixed(5) + "-<p class='b'>" + a[i] + "</p>)=" + r[i+1].toFixed(5) + "<br />";
+        o.innerHTML += "We are left with the fraction <span class='r'>" + s.x + "</span>&div;<span class='g'>" + s.y + "</span> to make B whole numbers, set the first recurring B to <span class='r'>" + s.x + "</span>, and make the following <span class='yu'>B</span> parts <span class='r'>" + s.x + "</span>&times;<span class='g'>" + s.y + "</span>=<span class='yu'>" + (s.x * s.y) + "</span>.<br />";
+        o.innerHTML += "Lastly multiply the following <span class='b'>A</span> parts by <span class='g'>" + s.y + "</span> (<span class='b'>" + a[f[0] + 1] + "</span>&times;<span class='g'>" + s.y + "</span>=<span class='b'>" + (a[f[0] + 1] * s.y) + "</span>) to move the fraction into B over A.<br /><br />";
+
+        v = v.primitive();
+        for(i = 0; i < f[0]; i++) { v = v.split(a[i], b[i]); }
+        for(; i < a.length; i++)
+        {
+          if(i == f[0]) { b[i] = s.x; }
+          else { a[i] *= s.y; b[i] = s.x * s.y; }
+          v = v.split(a[i], b[i]);
+        }
+
+        o.innerHTML += "A=" + fmtSeq(a, "b", f[0] + 1) + "<br />B=" + fmtSeq(b, "yu", f[0] + 1) + "<br /><br />";
+        o.innerHTML += showDivs(v, f[0] + 1);
       }
 
-      o.innerHTML += "<br /><table border='1px'><tr><td>A</td><td><p class='b'>" + a.join("</p></td><td><p class='b'>") + "</td></tr><tr><td>B</td><td><p class='yu'>" + b.join("</p></td><td><p class='yu'>") + "</td></tr></table><br />";
+      o.innerHTML += "<input type='button' value='Show expansion' onclick='genExpansion(" + v.primitive() + ",[" + v.b + "])' /><br />";
 
-      o.innerHTML += (b[b.length-1].y == 1 ? "<input type='button' value='Show expansion' onclick='genExpansion(" + v.primitive() + ",[" + b + "])' /><br />" : "") + "<br />";
-
-      //Show the fast method.
+      if(s.y != 1) { o.innerHTML += "<br /><div class='gr'>It should be noted that flattening out a number per value this way does not guarantee A and B are folded back as far as possible and shrunk down as small as possible. Instead changing to generalized form from the vector or calculation is much more reliable and quick to find its smallest form.</div><br />"; }
+      //Show the fast unified 2-step method from the calculation/vector.
 
       o.innerHTML += "<hr /><h3>Finding generalized expansion from the calculation</h3><hr /><br />" + eq;
 
+      v = v.primitive();
+
       if(sq)
       {
-        a = []; b = []; v = v.primitive();
+        v3 = cp ? v3 : 1; v2 = q ? v2 : 0;
+        ve = [-(v3 * v3), 2 * v2 * v3, v1 - v2 * v2];
 
-        a[0] = (v1**0.5)&-1; o.innerHTML += "The closest square to " + v1 + " is " + a[0] + "&times;" + a[0] + "=" + (a[0]*a[0]) + " making A=<p class='b'>" + a[0] + "</p>.<br />";
-
-        a[1] = a[0]*2; a[2] = a[1];
-
-        o.innerHTML += "All preceding values for A are twice the size making A=<p class='b'>" + a.join("</p>,<p class='b'>") + "</p>...<br />";
-
-        o.innerHTML += "By subtracting our square root to the closest square " + v1 + "-" + (a[0]*a[0]) + "=<p class='yu'>" + (b[0]=v1-(a[0]*a[0])) + "</p>.<br /><br />";
-
-        b[1] = b[0]; b[2] = b[0];
-          
-        o.innerHTML += "Makes B=<p class='yu'>" + b.join("</p>,<p class='yu'>") + "</p>...<br /><br />";
-
-        if(q)
+        if(v2 == 0 && v3 == 1)
         {
-          o.innerHTML += "The first value for A=<p class='b'>"+a[0]+"</p> plus the value we added to the square " + v2; a[0] += v2; o.innerHTML += " making A =<p class='b'>" + a.join("</p>,<p class='b'>") + "</p>...<br /><br />";
+          o.innerHTML += "Writing &radic;" + v1 + " as a 2D vector gives [-<span class='gr'>" + Math.abs(ve[0]) + "</span>, <span class='b'>" + ve[1] + "</span>, <span class='yu'>" + ve[2] + "</span>].<br /><br />";
         }
-
-        o.innerHTML += "A=<p class='b'>" + a.join("</p>,<p class='b'>") + "</p>...<br />";
-        o.innerHTML += "B=<p class='yu'>" + b.join("</p>,<p class='yu'>") + "</p>...<br /><br />";
-
-        if(cp)
+        else
         {
-          o.innerHTML += "Since we divided everything by " + v3 + " we also divide All B parts by " + v3 + " making.<br /><br />";
-
-          b[0] = (b[0] / v3).toFixed(5); b[1] = (b[1] / v3).toFixed(5); b[2] = (b[2] / v3).toFixed(5);
-
-          o.innerHTML += "A=<p class='b>" + a.join("</p>,<p class='b'>") + "</p>...<br />";
-          o.innerHTML += "B=<p class='yu'>" + b.join("</p>,<p class='yu'>") + "</p>...<br /><br />";
+          o.innerHTML += "Squaring (&radic;" + v1 + (v2 ? " + " + v2 : "") + ") &div; " + v3 + " converts it into 2D vector [-" + v3 + "&times;" + v3 + ", 2&times;" + v2 + "&times;" + v3 + ", " + v1 + " - " + v2 + "&times;" + v2 + "] = [-<span class='gr'>" + Math.abs(ve[0]) + "</span>, <span class='b'>" + ve[1] + "</span>, <span class='yu'>" + ve[2] + "</span>].<br /><br />";
         }
+      }
 
-        for(var i = 0; i < a.length; i++) { v=v.split(a[i],b[i]); }
+      ve[0] = -ve[0]; m = Math.floor(v.reValue());
 
-        o.innerHTML += "Value=" + v.primitive() + "<br />";
+      if(m == 0)
+      {
+        o.innerHTML += "Since the whole part is zero, we put <span class='b'>0</span> in A and <span class='yu'>1</span> in B to step one level in.<br />";
+        ve = ve[2] < 0 ? [-ve[2], ve[1], -ve[0]] : [ve[2], -ve[1], ve[0]];
+        o.innerHTML += "Flipping the vector one step in gives [<span class='gr'>" + ve[0] + "</span>, <span class='b'>" + ve[1] + "</span>, <span class='yu'>" + ve[2] + "</span>].<br /><br />";
+        m = Math.floor(1 / v.reValue());
+        idx = 2;
+      }
 
-        for(var i = 0;i < v.length;i++)
-        {
-          o.innerHTML += "<p class='yu'>" + v.b[i] + "</p>&div;(" + v.r[i].toFixed(5) + "-<p class='b'>" + v.a[i] + "</p>)=" + v.r[i+1].toFixed(5) + "<br />";
-        }
+      vecVal = idx == 2 ? (1 / v.reValue()) : v.reValue(); vecParts = (vecVal + "").split(".");
+      rem = ve[2] + ve[1] * m - ve[0] * m * m; recA = 2 * ve[0] * m - ve[1];
+
+      //Step 1: Fractional form first (B divided by the first vector column ve[0]).
+
+      //Step 1: Fractional form first (B divided by the first vector column ve[0]).
+
+      aFrac = (idx == 2 ? [0] : []).concat([m, recA / ve[0], recA / ve[0]]);
+      bFrac = (idx == 2 ? [1] : []).concat([rem / ve[0], rem / ve[0], rem / ve[0]]);
+
+      o.innerHTML += "<b>Step 1: Fraction Form (Dividing B by the First Vector Number <span class='gr'>" + ve[0] + "</span>)</b><br />";
+      o.innerHTML += "Vector [<span class='gr'>" + ve[0] + "</span>, <span class='b'>" + ve[1] + "</span>, <span class='yu'>" + ve[2] + "</span>] = <span class='b'>" + vecParts[0] + "</span>" + (vecParts.length > 1 ? "." + vecParts[1] : "") + ", giving whole part A=<span class='b'>" + m + "</span>.<br />";
+      o.innerHTML += "Leftover gap: <span class='yu'>" + ve[2] + "</span> + (<span class='b'>" + ve[1] + "</span>&times;<span class='b'>" + m + "</span>) - (<span class='gr'>" + ve[0] + "</span>&times;<span class='b'>" + m + "</span>&times;<span class='b'>" + m + "</span>) = <span class='r'>" + rem + "</span> (divided by <span class='gr'>" + ve[0] + "</span> = <span class='r'>" + (rem / ve[0]) + "</span>).<br />";
+      o.innerHTML += "Recurring A numerator: (2&times;<span class='gr'>" + ve[0] + "</span>&times;<span class='b'>" + m + "</span>) - <span class='b'>" + ve[1] + "</span> = <span class='b'>" + recA + "</span> (divided by <span class='gr'>" + ve[0] + "</span> = <span class='b'>" + (recA / ve[0]) + "</span>).<br /><br />";
+
+      o.innerHTML += "A=" + fmtSeq(aFrac, "b", idx) + "<br />B=" + fmtSeq(bFrac, "yu", idx) + "<br /><br />";
+
+      vFrac = new Number(v.reValue());
+      for(i = 0; i < aFrac.length; i++) { vFrac = vFrac.split(aFrac[i], bFrac[i]); }
+      o.innerHTML += showDivs(vFrac, idx);
+
+      //Step 2: Only shift if Step 1 left a fraction (rem % ve[0] != 0 or recA % ve[0] != 0).
+
+      if(rem % ve[0] != 0 || recA % ve[0] != 0)
+      {
+        a = (idx == 2 ? [0] : []).concat([m, recA, recA]);
+        b = (idx == 2 ? [1] : []).concat([rem, rem * ve[0], rem * ve[0]]);
+
+        o.innerHTML += "<b>Step 2: Shift to Clean Whole Numbers (Multiply by <span class='gr'>" + ve[0] + "</span>)</b><br />";
+        o.innerHTML += "To clear the division by <span class='gr'>" + ve[0] + "</span> into whole numbers, multiply the recurring A part by <span class='gr'>" + ve[0] + "</span> (<span class='b'>" + (recA / ve[0]) + "</span>&times;<span class='gr'>" + ve[0] + "</span>=<span class='b'>" + a[idx] + "</span>) and the recurring B part by <span class='gr'>" + ve[0] + "</span> (<span class='r'>" + b[idx - 1] + "</span>&times;<span class='gr'>" + ve[0] + "</span>=<span class='yu'>" + b[idx] + "</span>).<br /><br />";
+
+        o.innerHTML += "A=" + fmtSeq(a, "b", idx) + "<br />B=" + fmtSeq(b, "yu", idx) + "<br /><br />";
+
+        for(i = 0; i < a.length; i++) { v = v.split(a[i], b[i]); }
+
+        o.innerHTML += showDivs(v, idx);
       }
       else
       {
-        ve[0] = -ve[0]; a = [ve[1],ve[1],ve[1]]; b = [ve[2],ve[2],ve[2]]; v = v.primitive();
-        o.innerHTML += ve[0]  + ",<p class='b'>" + ve[1] + "</p>," + ve[2] + " is A=<p class='b'>" + a.join("</p>,<p class='b'>") + "</p>...<br />";
-        o.innerHTML += ve[0]  + "," + ve[1] + ",<p class='yu'>" + ve[2] + "</p> is B=<p class='yu'>" + b.join("</p>,<p class='yu'>") + "</p>...<br /><br />";
-
-        if(cp)
-        {
-          o.innerHTML += "Since the first digit in the vector is " + ve[0] + " we also divide All A and B parts by " + ve[0] + " making.<br /><br />";
-
-          a[0] = (a[0] / ve[0]).toFixed(5); a[1] = (a[1] / ve[0]).toFixed(5); a[2] = (a[2] / ve[0]).toFixed(5);
-          b[0] = (b[0] / ve[0]).toFixed(5); b[1] = (b[1] / ve[0]).toFixed(5); b[2] = (b[2] / ve[0]).toFixed(5);
-
-          o.innerHTML += "A=<p class='b'>" + a.join("</p>,<p class='b'>") + "</p>...<br />";
-          o.innerHTML += "B=<p class='yu'>" + b.join("</p>,<p class='yu'>") + "</p>...<br /><br />";
-        }
-
-        for(var i = 0; i < a.length; i++) { v=v.split(a[i],b[i]); }
-
-        o.innerHTML += "Value=" + v.primitive() + "<br />";
-
-        for(var i = 0;i < v.length;i++)
-        {
-          o.innerHTML += "<p class='yu'>" + v.b[i] + "</p>&div;(" + v.r[i].toFixed(5) + "-<p class='b'>" + v.a[i] + "</p>)=" + v.r[i+1].toFixed(5) + "<br />";
-        }
+        v = vFrac;
+        o.innerHTML += "Because <span class='gr'>" + ve[0] + "</span> divides evenly into both the leftover gap and recurring A, Step 1 is already in its smallest whole-number form.<br /><br />";
       }
 
-      if(cp) { o.innerHTML += "<h3>The method to cancel out the fractional B parts by adjusting the A parts so that A and B are whole numbers is not going to be shown here to keep this short and simple.</h3>"; }
+      o.innerHTML += "<input type='button' value='Show expansion' onclick='genExpansion(" + v.primitive() + ",[" + v.b + "])' />";
     }
 
     function match2D(r) { for(var i1 = 0, c = 0;i1 < r.length;i1++) { c = Math.floor(r[i1] * 10000);for(var i2=0;i2<r.length;i2++) { if(c == Math.floor(r[i2] * 10000) && i1 != i2) { return([i1,i2]); } } } return([-1,0]); }
@@ -1461,72 +1500,58 @@
 
       The new vector ratio data type is a new addition to FL64.<br /><br />
 
-      This tool helps you solve complex numbers that sequentially grow and change forever, such as 0.123456, which we know
-      will only keep extending as each next digit is added by one, preventing the digits from ever repeating
-      and making it impossible to express the exact value as a single finite decimal.<br /><br />
+      Generally, we are just expressing a growing whole-number sequence whose pattern is <b>12345678_(X+1)...</b> (such as <b>1, 12, 123, 1234...</b>), where each next step appends one more digit to the end.<br /><br />
 
-      A value like 0.12345 can be expressed as a set of fractions that approach the value: 1÷10=0.1, 12÷100=0.12, and 123÷1000=0.123. In this way, we can express both sides of the fraction as a growing, changing pattern. We say this ratio is raised to the 10th (or 10D ratio) since 1×10=10, 10×10=100, and 100×10=1000; the sequence scales by 10 each time we add one to the pattern and move by 10 for the base sequence.<br /><br />
+      When we express that same sequence as a decimal like <b>0.123456</b>, we know it will only keep extending as each next digit is added by one preventing the digits from ever repeating and making it impossible to express the exact value as a single finite decimal.<br /><br />
 
-      Some values have no visible pattern in their digits, yet they grow sequentially the same way, progressing with a
-      slight expanding change that cannot be found just by looking at the digits—such as the ratio
-      3.1415926535, which we call PI.<br /><br />
+      A value like <b>0.12345</b> can be expressed as a set of fractions that approach the value: <b>1&divide;10 = 0.1</b>, <b>12&divide;100 = 0.12</b>, and <b>123&divide;1000 = 0.123</b>. In this way, we can convert both sides of the fraction into a growing, changing pattern functioning as a tool to express number sequences hidden between the decimals that cannot be seen by our eyes alone. We say this ratio is raised to the 10th (or 10D ratio) since 1&times;10 = 10, 10&times;10 = 100, 100&times;10 = 1000; the sequence scales by 10 each time on both sides while we add one to the (X+1) numerator.<br /><br />
 
-      We refer to these complex number pattern expansions as irrational and transcendental numbers. Unraveling complex values takes a lot
-      of work when the expanding ratio down the number's digits is hidden.<br /><br />
+      Some values have no visible pattern in their digits, yet they grow sequentially the same way, progressing with a slight expanding change that cannot be found just by looking at the digits such as the ratio <b>3.1415926535...</b>, which we call <b>PI</b>.<br /><br />
 
-      Originally, we had to look for equations that match the number ratio through heavy calculation
-      and proof work, such as comparing a circle with smaller and smaller lines to find the expansion ratio for the outside distance of
-      a circle called PI.<br />
+      We refer to these complex number pattern expansions as irrational and transcendental numbers. Unraveling complex values takes a lot of work when the expanding ratio down the number's digits is hidden.<br /><br />
+
+      Originally, finding the hidden pattern behind a number meant doing pages of complicated math. For example, if you draw a line from corner to corner across a simple square, that line (&radic;2) will never line up neatly with a whole number on a ruler you have to measure the leftover gap by fitting smaller and smaller squares inside computing PI. Or, to measure the outside edge of a circle (PI), people had to trace around it using shorter and shorter straight ruler lines to find its fractional expansion between the decimals.<br />
 
       <h1>Using this tool</h1>
 
-      Enter a custom vector combination, such as 1,8,99, then hit calc to see the steps for computing each part. It then
-      shows how the parts are added together into a number.<br /><br />
+      <b>Option 1: Enter a custom vector combination</b> (such as <b>1,8,99</b>), then hit <b>calc</b> to see the steps for computing each part.<br /><br />
 
-      The resulting irrational number is broken back into parts step by step.<br /><br />
+      &bull; It shows how the parts are added together into a decimal number.<br />
+      &bull; The resulting irrational number is broken back into parts step by step.<br />
+      &bull; It then shows how the parts are added back into a vector ratio, proving the algorithm operations and steps.<br /><br />
 
-      It then shows how the parts are added back into a vector ratio, proving the algorithm operations and
-      steps.<br /><br />
+      All operations are simple: fundamental divides, multiplies, additions, and subtractions.<br /><br />
 
-      All operations are simple: fundamental divides, multiplies, additions, and subtractions.
-      You can also enter an irrational number, such as 1.414213562, instead of entering a vector combination.<br /><br />
+      <hr /><br />
 
-      This tool will guide you through breaking the number into its parts.<br /><br />
+      <b>Option 2: Enter an irrational number</b> (such as <b>1.414213562</b>), instead of entering a vector combination.<br /><br />
 
-      Once the value is broken down into parts, it will show you how to add the parts into a vector ratio per column and
-      solve your numbers by expanding the ratio sequentially.
-      A vector that looks like 1,0,77 represents the square root of 77 as a vector ratio and is a 2D ratio.<br />
+      &bull; This tool will guide you through breaking the number into its reciprocal parts.<br />
+      &bull; Once the value is broken down into parts, it will show you how to add the parts into a vector ratio per column and solve your numbers by expanding the ratio sequentially.<br />
 
       <h1>Vector ratios</h1>
 
-      A vector of 1,0,0,23 represents the cube root of 23 and is a 3D ratio.<br /><br />
+      &bull; A vector that looks like <b>1,0,77</b> represents the square root of 77 (&radic;77) as a <b>2D ratio</b>.<br />
+      &bull; A vector of <b>1,0,0,23</b> represents the cube root of 23 (&#8731;23) as a <b>3D ratio</b>.<br />
+      &bull; A vector such as <b>1,0,0,0,2</b> is 2 to the 4th root (<b>4D ratio</b>), which is the value <b>1.18920711500272</b>. Multiplying 1.18920711500272 four times by itself equals 2.<br /><br />
 
-      A vector such as 1,0,0,0,2 is 2 to the 4th root (4D ratio), which is the value 1.18920711500272. Multiplying the value
-      1.18920711500272 four times by itself equals 2.<br /><br />
+      The last column of a vector gives the exact root of a number whenever the first column is one and the middle columns are zero, with the last value being the number inside the root.<br /><br />
 
-      Not all irrational number ratios can be computed as the root of a single number.<br /><br />
-
-      A vector ratio of 1,8,99 is close to the square root of 99, yet it cannot be calculated as a singular square root.<br /><br />
-
-      The last column of a vector gives the exact root of a number whenever the first column is one and the middle columns are zero,
-      with the last value being the number inside the root.<br />
+      Not all irrational number ratios can be computed as the root of a single number. A vector ratio of <b>1,8,99</b> is close to the square root of 99, yet it cannot be calculated as a singular square root. Instead, the vector computes each of the whole parts of a number ratio sequentially.<br />
 
       <h1>Important notes</h1>
 
-      The vector computes each of the whole parts of a number ratio sequentially.
-      A vector of 1,1,1 is the Fibonacci constant (golden ratio), which sits at the center of all 2D ratios.<br /><br />
+      &bull; A vector of <b>1,1,1</b> is the <b>Fibonacci constant (golden ratio)</b>, which sits at the center of all 2D ratios.<br />
+      &bull; A vector of <b>1,1,1,1</b> is the <b>Tribonacci constant</b>, which sits at the center of all 3D ratios.<br />
+      &bull; A vector of <b>1,1,1,1,1</b> is raised to the fourth term and is the <b>Quatronacci constant</b>, which sits at the center of all 4D ratios.<br /><br />
 
-      A vector of 1,1,1,1 is the Tribonacci constant, which sits at the center of all 3D ratios.<br /><br />
-
-      A vector of 1,1,1,1,1 is raised to the fourth term and is the Quatronacci constant, which sits at the center of all 4D ratios.<br /><br />
-
-      This pattern continues as high as you want in higher and higher dimensions.
+      This pattern continues as high as you want in higher and higher dimensions.<br /><br />
 
       <hr />
 
       <p style="font-size: 0.85em; opacity: 0.85; line-height: 1.5;">
         <i>
-          Unlike vector ratios that sit directly on the main dimensional spine with a 1D difference between denominators and numerators, PI sits off-spine as a transcendental number—filling the lattice space between vectors as a 0D denominator and 2D numerator. Even though PI has no single finite vector, we can still fold transcendental numbers into off-spine ratios using vect approximations and solve their full generalized expansion on the generalize page. Please note that the generalize page is still being finalized.
+          Unlike vector ratios that sit directly on the main dimensional spine with a 1D difference between denominators and numerators, PI sits off-spine as a transcendental number&mdash;filling the lattice space between vectors as a 0D denominator and 2D numerator. Even though PI has no single finite vector, we can still fold transcendental numbers into off-spine ratios using vect approximations and solve their full generalized expansion on the generalize page. Please note that the generalize page is still being finalized.
         </i>
       </p>
     </div>
