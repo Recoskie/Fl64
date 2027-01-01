@@ -359,9 +359,7 @@
     Show how to add the parts back into an number.
     ***********************************************************************************/
 
-    var curAddN = null;
-
-    function addParts( n, count )
+    var curAddN = null; function addParts( n, count )
     {
       if ( n && n.val && n.val.a ) { n = n.val; }
       curAddN = n;
@@ -533,6 +531,7 @@
     /***********************************************************************************
     Shared step renderer for getParts() and getNextPart().
     ***********************************************************************************/
+
     function renderPartStep( n, i, exp )
     {
       var sc = n.b.some( function ( x ) { return x != 1; } );
@@ -586,9 +585,7 @@
       return ( { exp: exp, str: str, done: false } );
     }
 
-    var curPartN = null;
-
-    function getParts( n, count )
+    var curPartN = null; function getParts( n, count )
     {
       if ( !n || !n.a ) { n = splitByParts( n ); }
       curPartN = n;
@@ -1154,20 +1151,16 @@
       if ( bd )
       {
         out = document.getElementsByClassName( "page" )[ 0 ]; splitWorkData = out.innerHTML;
-        splitWorkState = {
-          iv: document.getElementById( "iv" ).value,
-          partN: curPartN,
-          addN: curAddN,
-          fractN: curFractN
-        };
+        splitWorkState = { iv: document.getElementById( "iv" ).value, partN: curPartN, addN: curAddN, fractN: curFractN };
+
         out.innerHTML = "<div id='y' style='width:100%;height:48px;'></div><table border='1' style='position:fixed;top:0px;width:100%;'>" +
         "<tr><td><center>Value or Vector</center></td><td rowspan='2' style='width:100%;'><input style='width:100%;height:3em;' type='button' value='calc' onclick='genInput();' /></td></tr>" +
         "<tr><td><input type='text' value='" + n.dispVal + "' id='iv' onclick='this.select();' /></td></tr></table>" +
         "<h1>Generalized form.</h1>" +
         "In the generalized expansion form, we stop dividing our value into one to find the next part. Instead, we pick the scale values (B) we wish to divide by.<br /><br />" +
         "For example, dividing into 2 instead of 1 makes all parts twice as large, and dividing into 3 instead of 1 makes all parts three times as large.<br /><br />" +
-        "Although simple, this lets us express complex sequences as clean polynomial patterns. Every algebraic vector ratio translates directly onto the main dimensional spine (where A and B differ by 1D, with A = dim - 1 and B = dim), while transcendental numbers like PI and e sit off-spine in the lattice gaps between vectors.<br /><br />" +
-        "The tool below lets you enter any decimal number or vector ratio (such as <b>1,8,99</b>) and pick what Scale (B) you want to divide by.<br /><br />" +
+        "Although simple, this lets us turn complex numbers into clean, repeatable patterns. Every vector ratio lines up directly on the main dimensional spine (where B is 1D higher than A, with A = dim - 1 and B = dim), while numbers like PI and e sit off-spine in the spaces between vectors.<br /><br />" +
+        "The tool below lets you pick what you want to divide by.<br /><br />" +
         "<table border='1' style='position:sticky;left:0px;top:48px;width:100%;scroll-margin-top:48px;'><tr><td><center>Scale (B)</center></td><td rowspan='2' style='width:100%;'>" +
         "<input style='width:50%;height:3em;' type='button' value='Use input' onclick='genInput();' /><input style='width:50%;height:3em;' type='button' value='Random Input' onclick='genInput(true);' /></td></tr>" +
         "<tr><td><input type='text' value='" + n.b + "' id='bD' /></td></tr></table><br /><div id='out'></div>" +
@@ -1193,9 +1186,9 @@
 
       out.innerHTML += "<div id='fRev'>" + addPartsFract( n, 3 ) + "</div><br />";
 
-      out.innerHTML += "When both A and B (Scale) follow polynomial patterns per step, the resulting convergents form an exact fraction series that approaches the target number at higher and higher accuracy. In reverse, the same way we sum a fraction series from A and B parts can also be run backwards to fold any fraction series into generalized form.<br /><br />";
+      out.innerHTML += "When A and B (Scale) follow simple patterns per step, adding them up builds a calculable fraction series that gets closer to the target number with every part. This also works in reverse&mdash;any fraction series can be folded back into generalized form, as proven with PI under <b>Explore the Dimensional Grid</b> below.<br /><br />";
 
-      out.innerHTML += "All algebraic vector-summed ratios translate directly into generalized expansions, while transcendental numbers sit off-spine in the same dimensional grid. Both can also be expanded into fraction series.<br /><br />";
+      out.innerHTML += "Both vector ratios and transcendental numbers (like PI and e) can be written as generalized expansions and fraction series&mdash;the only difference is that transcendentals have no exact vector ratio.<br /><br />";
 
       document.getElementById( "y" ).scrollIntoView();
     }
@@ -1336,13 +1329,7 @@
     Show the find B theorem.
     ***********************************************************************************/
 
-    /***********************************************************************************
-    Show the find B theorem.
-    ***********************************************************************************/
-
-    var curB = 1, sbEnd = -1, curFindB = null;
-
-    function findB( el, val, n, c )
+    var curB = 1, sbEnd = -1, curFindB = null; function findB( el, val, n, c )
     {
       var str = "", init = !c, t = [], b = 0, i = 0;
 
@@ -1540,8 +1527,7 @@
 
       if(sq)
       {
-        v3 = cp ? v3 : 1; v2 = q ? v2 : 0;
-        ve = [-(v3 * v3), 2 * v2 * v3, v1 - v2 * v2];
+        v3 = cp ? v3 : 1; v2 = q ? v2 : 0; ve = [-(v3 * v3), 2 * v2 * v3, v1 - v2 * v2];
 
         if(v2 == 0 && v3 == 1)
         {
@@ -1566,8 +1552,6 @@
 
       vecVal = idx == 2 ? (1 / v.reValue()) : v.reValue(); vecParts = (vecVal + "").split(".");
       rem = ve[2] + ve[1] * m - ve[0] * m * m; recA = 2 * ve[0] * m - ve[1];
-
-      //Step 1: Fractional form first (B divided by the first vector column ve[0]).
 
       //Step 1: Fractional form first (B divided by the first vector column ve[0]).
 
