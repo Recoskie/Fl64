@@ -97,7 +97,7 @@
 
     //Number of parts to compute vectors to, or split number to if possible.
 
-    var parts = 20, splitWorkData = "", fractWork = "";
+    var parts = 20, splitWorkData = "", splitWorkState = {}, fractWork = "";
 
     /***********************************************************************************
     Prototype vector additions to FL64.
@@ -359,139 +359,170 @@
     Show how to add the parts back into an number.
     ***********************************************************************************/
 
-    function addParts(v, n)
+    var curAddN = null;
+
+    function addParts( n, count )
     {
-      var a = v.val.a, b = v.val.b, t1 = "<span class='b'>" + a[0] + "</span>", t2 = "";
-      var str = "<div style='background-color: rgb(68, 43, 157);'>Reciprocal Parts = <span class='b'>" + a + "</span><br /><br />";
-      n = Math.min(n || a.length, a.length);
+      if ( n && n.val && n.val.a ) { n = n.val; }
+      curAddN = n;
+      var t1 = "<span class='b'>" + n.a[ 0 ] + "</span>", t2 = "", lim = Math.min( count || n.length, n.length );
+      var str = "<div style='background-color: rgb(68, 43, 157);'>Reciprocal Parts = <span class='b'>" + n.a + "</span><br /><br />";
 
-      str += t1 + " = " + a[0] + "<br /><br />";
+      str += t1 + " = " + n.a[ 0 ] + "<br /><br />";
 
-      for (var i = 1; i < n; i++)
+      for ( var i = 1; i < lim; i++ )
       {
-        t1 += "+<span class='yu'>" + b[i - 1] + "</span>&div;"; str += t1 + "<span class='b'>" + a[i] + "</span>" + t2 + " = " + v.val.calc(0, i) + "<br />" + (i < (n - 1) ? "<br />" : ""); t1 += "(<span class='b'>" + a[i] + "</span>"; t2 += ")";
+        t1 += "+<span class='yu'>" + n.b[ i - 1 ] + "</span>&div;";
+        str += t1 + "<span class='b'>" + n.a[ i ] + "</span>" + t2 + " = " + ( n.fx[ i ] / n.fy[ i ] ) + "<br />" + ( i < ( lim - 1 ) ? "<br />" : "" );
+        t1 += "(<span class='b'>" + n.a[ i ] + "</span>";
+        t2 += ")";
       }
 
-      return (str + (n < a.length ? "<div><input type='button' value='Add next part' onclick='addNextPart(this," + (n + 1) + ",[" + a + "],[" + b + "]);' /></div>" : "") + "</div>");
+      return ( str + ( lim < n.length ? "<div><input type='button' value='Add next part' onclick='addNextPart(this," + ( lim + 1 ) + ");' /></div>" : "" ) + "</div>" );
     }
 
-    function addNextPart(e, n, parts, b)
+    function addNextPart( e, count )
     {
-      var t = new Number(NaN).split(parts[0], b[0]), t1 = "<span class='b'>" + parts[0] + "</span>", o = "", t2 = "";
-
-      for (var i = 1; i < n; i++)
+      var n = curAddN, t1 = "<span class='b'>" + n.a[ 0 ] + "</span>", o = "", t2 = "";
+      for ( var i = 1; i < count; i++ )
       {
-        t = t.split(parts[i], b[i]); t1 += "+<span class='yu'>" + b[i - 1] + "</span>&div;"; o = t1 + "<span class='b'>" + parts[i] + "</span>" + t2 + " = "; t1 += "(<span class='b'>" + parts[i] + "</span>"; t2 += ")";
+        t1 += "+<span class='yu'>" + n.b[ i - 1 ] + "</span>&div;";
+        o = t1 + "<span class='b'>" + n.a[ i ] + "</span>" + t2 + " = ";
+        t1 += "(<span class='b'>" + n.a[ i ] + "</span>";
+        t2 += ")";
       }
-
-      e.parentElement.innerHTML = "<br />" + o + t.calc() + (i < parts.length ? "<div><input type='button' value='Add next part' onclick='addNextPart(this," + (i + 1) + ",[" + parts + "],[" + b + "]);' /></div>" : "");
+      e.parentElement.innerHTML = "<br />" + o + ( n.fx[ count - 1 ] / n.fy[ count - 1 ] ) + ( count < n.length ? "<div><input type='button' value='Add next part' onclick='addNextPart(this," + ( count + 1 ) + ");' /></div>" : "" );
     }
 
     /***********************************************************************************
-    Demonstrate how reciprocal parts are added back into converging fractions.
+    Show step-by-step how reciprocal parts (aParts) and scales (bParts) build
+    converging fractions in a table, with a button to reverse the fraction back.
     ***********************************************************************************/
 
-    var curFx = 0, curFy = 0; function addPartsFract(parts, b, n)
+    var curFx = 0, curFy = 0, curFractN = null, fractWork = "";
+
+    function addPartsFract( n, count )
     {
-      var sc = b != undefined;
+      if ( Array.isArray( n ) ) { n = splitByParts( new Number( NaN ), arguments[ 1 ], n ); count = arguments[ 2 ]; }
+      curFractN = n;
+      var sc = n.b.some( function ( x ) { return x != 1; } );
 
-      var str = "To add parts into fractions, the <p class='r'>Numerator</p> = 0 " + (sc ? "&times; <p class='yu'>B</p>" : "") + " + <p class='g'>1</p> &times; <p class='b'>part</p>, and the <p class='r'>Denominator</p> = 1 " + (sc ? "&times; <p class='yu'>B</p>" : "") + " + <p class='g'>0</p> &times; <p class='b'>part</p>.<br /><br />"
+      var str = "To add parts into fractions, the <p class='r'>Numerator</p> = 0 " + ( sc ? "&times; <p class='yu'>B</p>" : "" ) + " + <p class='g'>1</p> &times; <p class='b'>part</p>, and the <p class='r'>Denominator</p> = 1 " + ( sc ? "&times; <p class='yu'>B</p>" : "" ) + " + <p class='g'>0</p> &times; <p class='b'>part</p>.<br /><br />";
+      str += "The values in the table are colored to show how we multiply the next reciprocal part in blue and move the values to the next row in red and green, making Numerator&div;Denominator = value per added part.<br /><br />";
+      str += "<table border='1'><tr><td>Numerator</td><td>Denominator</td>" + ( sc ? "<td>B (Scale)</td>" : "" ) + "<td>Add part</td><td>Fraction</td></tr>";
 
-      str += "The values in the table are colored to show how we multiply the next receptacle part in blue and move the values to the next row in red and green, making Numerator÷Denominator = value per added part.<br /><br />";
-
-      str += "<table border='1'><tr><td>Numerator</td><td>Denominator</td>" + (sc ? "<td>B (Scale)</td>" : "") + "<td>Add part</td><td>Fraction</td></tr>";
-
-      n = Math.min(n || parts.length, parts.length); for (var i = 0, bn = 0, nb = 0, fx = 1, tx = 0, fy = 0, ty = 1, c = false; i < n; i++)
+      var lim = Math.min( count || n.length, n.length ), c = false;
+      for ( var i = 0; i < lim; i++ )
       {
-        bn = sc ? (i > 0 ? b[i - 1] : 1) : 1; nb = sc ? b[i] : 1;
-        str += "<tr><td style='white-space: nowrap;'>" + (i > 0 ? "<p class='" + (c ? "g" : "r") + "'>" + (tx / bn) + "</p>" + (sc ? "&times;<p class='yu'>" + bn + "</p>" : "") : tx);
-        str += " + <p class='" + (c ? "r" : "g") + "'>" + fx + "</p>&times;<p class='b'>" + parts[i] + "</p>";
-        str += " = <p class='" + (c ? "g" : "r") + "'>" + (fx = tx + (tx = fx * nb) * parts[i] / nb) + "</p></td>";
+        var bn = i > 0 ? n.b[ i - 1 ] : 1;
+        var prevTx = i > 0 ? n.tx[ i - 1 ] : 0, prevTy = i > 0 ? n.ty[ i - 1 ] : 1;
+        var prevFx = i > 0 ? n.fx[ i - 1 ] : 1, prevFy = i > 0 ? n.fy[ i - 1 ] : 0;
 
-        str += "<td style='white-space: nowrap;'>" + (i > 0 ? "<p class='" + (c ? "g" : "r") + "'>" + (ty / bn) + "</p>" + (sc ? "&times;<p class='yu'>" + bn + "</p>" : "") : ty);
-        str += " + <p class='" + (c ? "r" : "g") + "'>" + fy + "</p>&times;<p class='b'>" + parts[i] + "</p>";
-        str += " = <p class='" + (c ? "g" : "r") + "'>" + (fy = ty + (ty = fy * nb) * parts[i] / nb) + "</p></td>";
+        str += "<tr><td style='white-space: nowrap;'>" + ( i > 0 ? "<p class='" + ( c ? "g" : "r" ) + "'>" + prevTx + "</p>" + ( sc ? "&times;<p class='yu'>" + bn + "</p>" : "" ) : 0 );
+        str += " + <p class='" + ( c ? "r" : "g" ) + "'>" + prevFx + "</p>&times;<p class='b'>" + n.a[ i ] + "</p>";
+        str += " = <p class='" + ( c ? "g" : "r" ) + "'>" + n.fx[ i ] + "</p></td>";
 
-        str += (sc ? "<td><p class='yu'>" + (i > 0 ? bn : "N/A") + "</p></td > " : "") + "<td><p class='b'>" + parts[i] + "</p></td><td>" + fx + "&div;" + fy + " = " + fx / fy + "</td></tr>";
+        str += "<td style='white-space: nowrap;'>" + ( i > 0 ? "<p class='" + ( c ? "g" : "r" ) + "'>" + prevTy + "</p>" + ( sc ? "&times;<p class='yu'>" + bn + "</p>" : "" ) : 1 );
+        str += " + <p class='" + ( c ? "r" : "g" ) + "'>" + prevFy + "</p>&times;<p class='b'>" + n.a[ i ] + "</p>";
+        str += " = <p class='" + ( c ? "g" : "r" ) + "'>" + n.fy[ i ] + "</p></td>";
 
-        if (c) { c = false; } else { c = true; }
+        str += ( sc ? "<td><p class='yu'>" + ( i > 0 ? bn : "N/A" ) + "</p></td>" : "" ) + "<td><p class='b'>" + n.a[ i ] + "</p></td><td>" + n.fx[ i ] + "&div;" + n.fy[ i ] + " = " + ( n.fx[ i ] / n.fy[ i ] ) + "</td></tr>";
+
+        c = !c;
       }
 
-      curFx = fx; curFy = fy;
+      curFx = n.fx[ lim - 1 ]; curFy = n.fy[ lim - 1 ];
+      var bArg = sc ? "[" + n.b + "]" : "undefined";
 
-      return (str + "<tr><td colspan='" + (sc ? 5 : 4) + "'>" + (n < parts.length ? "<input type='button' style='width:50%;' value='Add next part' onclick='addNextPartFract(this,[" + parts + "]," + (sc ? "[" + b + "]" : undefined) + ",[" + fx + "," + tx + "," + fy + "," + ty + "," + i + "," + c + "]);' /><input type='button' style='width:50%;' onclick='getPartsFract(undefined," + (sc ? "[" + b + "]" : "undefined") + ")' value='Show in reverse' />" : "<input type='button' style='width:100%;' onclick='getPartsFract(undefined," + (sc ? "[" + b + "]" : "undefined") + ")' value='Show in reverse' />") + "</td></tr></table>");
+      return ( str + "<tr><td colspan='" + ( sc ? 5 : 4 ) + "'>" + ( lim < n.length ? "<input type='button' style='width:50%;' value='Add next part' onclick='addNextPartFract(this," + lim + "," + c + ");' /><input type='button' style='width:50%;' onclick='getPartsFract(undefined," + bArg + ")' value='Show in reverse' />" : "<input type='button' style='width:100%;' onclick='getPartsFract(undefined," + bArg + ")' value='Show in reverse' />" ) + "</td></tr></table>" );
     }
 
-    function addNextPartFract(e, parts, b, state)
+    function addNextPartFract( e, i, c )
     {
-      var sc = b != undefined;
+      var n = curFractN, sc = n.b.some( function ( x ) { return x != 1; } );
+      var row = e.parentElement.parentElement, btn = row.parentElement.appendChild( document.createElement( "tr" ) );
+      var bn = i > 0 ? n.b[ i - 1 ] : 1;
 
-      var fx = state[0], tx = state[1], fy = state[2], ty = state[3], i = state[4], c = state[5], e = e.parentElement.parentElement, btn = e.parentElement.appendChild(document.createElement("tr"));
+      var str = "<td style='white-space: nowrap;'><p class='" + ( c ? "g" : "r" ) + "'>" + n.tx[ i - 1 ] + "</p>" + ( sc ? "&times;<p class='yu'>" + bn + "</p>" : "" );
+      str += " + <p class='" + ( c ? "r" : "g" ) + "'>" + n.fx[ i - 1 ] + "</p>&times;<p class='b'>" + n.a[ i ] + "</p>";
+      str += " = <p class='" + ( c ? "g" : "r" ) + "'>" + n.fx[ i ] + "</p></td>";
 
-      var bn = sc ? (i > 0 ? b[i - 1] : 1) : 1, nb = sc ? b[i] : 1;
+      str += "<td style='white-space: nowrap;'><p class='" + ( c ? "g" : "r" ) + "'>" + n.ty[ i - 1 ] + "</p>" + ( sc ? "&times;<p class='yu'>" + bn + "</p>" : "" );
+      str += " + <p class='" + ( c ? "r" : "g" ) + "'>" + n.fy[ i - 1 ] + "</p>&times;<p class='b'>" + n.a[ i ] + "</p>";
+      str += " = <p class='" + ( c ? "g" : "r" ) + "'>" + n.fy[ i ] + "</p></td>";
 
-      var str = "<tr><td style='white-space: nowrap;'>" + (i > 0 ? "<p class='" + (c ? "g" : "r") + "'>" + (tx / bn) + "</p>" + (sc ? "&times;<p class='yu'>" + bn + "</p>" : "") : tx);
-      str += " + <p class='" + (c ? "r" : "g") + "'>" + fx + "</p>&times;<p class='b'>" + parts[i] + "</p>";
-      str += " = <p class='" + (c ? "g" : "r") + "'>" + (fx = tx + (tx = fx * nb) * parts[i] / nb) + "</p></td>";
+      str += ( sc ? "<td><p class='yu'>" + bn + "</p></td>" : "" ) + "<td><p class='b'>" + n.a[ i ] + "</p></td><td>" + n.fx[ i ] + "&div;" + n.fy[ i ] + " = " + ( n.fx[ i ] / n.fy[ i ] ) + "</td>";
 
-      str += "<td style='white-space: nowrap;'>" + (i > 0 ? "<p class='" + (c ? "g" : "r") + "'>" + (ty / bn) + "</p>" + (sc ? "&times;<p class='yu'>" + bn + "</p>" : "") : ty);
-      str += " + <p class='" + (c ? "r" : "g") + "'>" + fy + "</p>&times;<p class='b'>" + parts[i] + "</p>";
-      str += " = <p class='" + (c ? "g" : "r") + "'>" + (fy = ty + (ty = fy * nb) * parts[i] / nb) + "</p></td>";
+      c = !c; curFx = n.fx[ i ]; curFy = n.fy[ i ];
+      var bArg = sc ? "[" + n.b + "]" : "undefined";
 
-      str += (sc ? "<td><p class='yu'>" + bn + "</p></td>" : "") + "<td><p class='b'>" + parts[i] + "</p></td><td>" + fx + "&div;" + fy + " = " + fx / fy + "</td></tr>";
+      row.innerHTML = str;
+      if ( ( i + 1 ) < n.length )
+      {
+        btn.innerHTML = "<td colspan='" + ( sc ? 5 : 4 ) + "'><input type='button' style='width:50%;' value='Add next part' onclick='addNextPartFract(this," + ( i + 1 ) + "," + c + ");' /><input type='button' style='width:50%;' onclick='getPartsFract(undefined," + bArg + ")' value='Show in reverse' /></td>";
+      }
+      else
+      {
+        btn.innerHTML = "<td colspan='" + ( sc ? 5 : 4 ) + "'><input type='button' style='width:100%;' onclick='getPartsFract(undefined," + bArg + ")' value='Show in reverse' /></td>";
+      }
+    }
 
-      if (c) { c = false; } else { c = true; }
-
-      curFx = fx; curFy = fy;
-
-      e.innerHTML = str; if (state[4] < (parts.length - 1)) { btn.innerHTML = "<tr><td colspan='" + (sc ? 5 : 4) + "'><input type='button' style='width:50%;' value='Add next part' onclick='addNextPartFract(this,[" + parts + "]," + (sc ? "[" + b + "]" : "undefined") + ",[" + fx + "," + tx + "," + fy + "," + ty + "," + (i + 1) + "," + c + "]);' /><input type='button' style='width:50%;' onclick='getPartsFract(undefined," + (sc ? "[" + b + "]" : "undefined") + ")' value='Show in reverse' /></td></tr>"; }
-      else { btn.innerHTML = "<tr><td colspan='" + (sc ? 5 : 4) + "'><input type='button' style='width:100%;' onclick='getPartsFract(undefined," + (sc ? "[" + b + "]" : "undefined") + ")' value='Show in reverse' /></td></tr>"; }
+    function bAddPartsFract()
+    {
+      document.getElementById( "fRev" ).innerHTML = fractWork;
     }
 
     /***********************************************************************************
     Demonstrate how the fraction-to-parts process works in reverse (Euclidean division).
     ***********************************************************************************/
 
-    function getPartsFract(dif, b)
+    function getPartsFract( dif, bParts )
     {
-      var dif = dif || 1, sc = b != undefined, o = document.getElementById("fRev"), curParts = [], t = [0, 0], fx = new Number(curFx) * dif, fy = new Number(curFy) * dif, r = 0, sw = true, c1 = "", c2 = "", bScale = 1; if (dif == 1) { fractWork = o.innerHTML; }
+      var dif = dif || 1, sc = bParts != undefined, o = document.getElementById( "fRev" ), curParts = [], t = [ 0, 0 ], fx = new Number( curFx ) * dif, fy = new Number( curFy ) * dif, r = 0, sw = true, c1 = "", c2 = "", bScale = 1; if ( dif == 1 ) { fractWork = o.innerHTML; }
 
       var str = "<div style='background-color: rgb(68, 43, 157); padding: 10px;'><b>Breaking the Fraction Back Into Parts</b><br />To reverse the fraction <span class='r'>" + fx + "</span> &div; <span class='g'>" + fy + "</span>, we divide the top by the bottom, record the whole number part, and flip the remainder.<br />";
 
-      while (t.length > 1 && Math.abs(fy) > 1e-12 && isFinite(fy))
+      while ( t.length > 1 && Math.abs( fy ) > 1e-12 && isFinite( fy ) )
       {
-        t = ((fx / fy) + "").split("."); curParts.push(t[0]); c1 = sw ? "r" : "g"; c2 = sw ? "g" : "r";
+        t = ( ( fx / fy ) + "" ).split( "." ); curParts.push( t[ 0 ] ); c1 = sw ? "r" : "g"; c2 = sw ? "g" : "r";
 
-        str += "<hr /><b>Step " + curParts.length + ":</b> Divide <span class='" + c1 + "'>" + fx + "</span> &div; <span class='" + c2 + "'>" + fy + "</span> = <span class='b'>" + t[0] + "</span>" + (t.length > 1 ? "." + t[1] : "") + "<br />";
-        str += "&bull; Whole part: <span class='b'>" + t[0] + "</span> &rarr; Parts so far: <b>[<span class='b'>" + curParts + "</span>...]</b><br />";
-        str += "&bull; Remainder left over: <span class='" + c1 + "'>" + fx + "</span> - (<span class='" + c2 + "'>" + fy + "</span> &times; <span class='b'>" + t[0] + "</span>) = <span class='" + c1 + "'>" + (r = (fx - fy * t[0])) + "</span><br />";
+        str += "<hr /><b>Step " + curParts.length + ":</b> Divide <span class='" + c1 + "'>" + fx + "</span> &div; <span class='" + c2 + "'>" + fy + "</span> = <span class='b'>" + t[ 0 ] + "</span>" + ( t.length > 1 ? "." + t[ 1 ] : "" ) + "<br />";
+        str += "&bull; Whole part: <span class='b'>" + t[ 0 ] + "</span> &rarr; Parts so far: <b>[<span class='b'>" + curParts + "</span>...]</b><br />";
+        str += "&bull; Remainder left over: <span class='" + c1 + "'>" + fx + "</span> - (<span class='" + c2 + "'>" + fy + "</span> &times; <span class='b'>" + t[ 0 ] + "</span>) = <span class='" + c1 + "'>" + ( r = ( fx - fy * t[ 0 ] ) ) + "</span><br />";
 
-        if (Math.abs(r) <= 1e-12) { fy = 0; break; }
+        if ( Math.abs( r ) <= 1e-12 ) { fy = 0; break; }
 
         fx = fy; fy = r;
 
-        if (sc) { bScale = b[Math.min(curParts.length - 1, b.length - 1)]; str += "&bull; Divide remainder by Scale (B): <span class='" + c1 + "'>" + fy + "</span> &div; <span class='yu'>" + bScale + "</span> = <span class='" + c1 + "'>" + (fy /= bScale) + "</span><br />"; }
+        if ( sc )
+        {
+          bScale = bParts[ Math.min( curParts.length - 1, bParts.length - 1 ) ];
+          str += "&bull; Divide remainder by Scale (B): <span class='" + c1 + "'>" + fy + "</span> &div; <span class='yu'>" + bScale + "</span> = <span class='" + c1 + "'>" + ( fy /= bScale ) + "</span><br />";
+        }
 
-        if (Math.abs(fy) > 1e-12) { str += "&bull; Flip remainder for next step: <span class='" + c2 + "'>" + fx + "</span> &div; <span class='" + c1 + "'>" + fy + "</span> = " + (fx / fy) + "<br />";
-          str += "<small><i>(Same as decimal form: <span class='yu'>" + (sc ? bScale : 1) + "</span> &div; (<span class='b'>" + t[0] + "</span>" + (t.length > 1 ? "." + t[1] : "") + " - <span class='b'>" + t[0] + "</span>) = " + (fx / fy) + ")</i></small><br />"; }
+        if ( Math.abs( fy ) > 1e-12 )
+        {
+          str += "&bull; Flip remainder for next step: <span class='" + c2 + "'>" + fx + "</span> &div; <span class='" + c1 + "'>" + fy + "</span> = " + ( fx / fy ) + "<br />";
+          str += "<small><i>(Same as decimal form: <span class='yu'>" + ( sc ? bScale : 1 ) + "</span> &div; (<span class='b'>" + t[ 0 ] + "</span>" + ( t.length > 1 ? "." + t[ 1 ] : "" ) + " - <span class='b'>" + t[ 0 ] + "</span>) = " + ( fx / fy ) + ")</i></small><br />";
+        }
 
         sw = !sw;
       }
 
       str += "<hr /><span class='r'><b>Done:</b> Remainder reaches zero—there are no more parts left.</span><br /><br />";
 
-      if (!sc) { str += "Removing the whole number before the decimal and dividing what remains into 1 is the exact same operation used to find the receptacle parts in a number we are just using a fraction instead.<br /><br />"; }
+      if ( !sc ) { str += "Removing the whole number before the decimal and dividing what remains into 1 is the exact same operation as taking the remainder of Euclidean division.<br /><br />"; }
 
-      if (dif > 1) { str += "Notice the last non-zero divisor before hitting zero was <span class='b'>" + dif + "</span>. Dividing both sides of our enlarged fraction by <span class='b'>" + dif + "</span> reduces it back to its smallest form: (<span class='r'>" + (curFx * dif) + "</span> &div; <span class='b'>" + dif + "</span>) &div; (<span class='g'>" + (curFy * dif) + "</span> &div; <span class='b'>" + dif + "</span>) = <b><span class='r'>" + curFx + "</span> &div; <span class='g'>" + curFy + "</span></b>.<br /><br />"; }
+      if ( dif > 1 ) { str += "Notice the last non-zero divisor before hitting zero was <span class='b'>" + dif + "</span>. Dividing both sides of our enlarged fraction by <span class='b'>" + dif + "</span> reduces it back to its smallest form: (<span class='r'>" + ( curFx * dif ) + "</span> &div; <span class='b'>" + dif + "</span>) &div; (<span class='g'>" + ( curFy * dif ) + "</span> &div; <span class='b'>" + dif + "</span>) = <b><span class='r'>" + curFx + "</span> &div; <span class='g'>" + curFy + "</span></b>.<br /><br />"; }
 
-      if (!sc)
+      if ( !sc )
       {
-        r = Math.floor(Math.random() * 10) + 7; fx = curFx * r; fy = curFy * r;
+        r = Math.floor( Math.random() * 10 ) + 7; fx = curFx * r; fy = curFy * r;
 
         str += "<hr /><b>Try Enlarging Both Sides:</b><br />We can multiply both top and bottom by a random factor like <span class='gr'>" + r + "</span>:<br />";
-        str += "(<span class='r'>" + curFx + "</span> &times; <span class='gr'>" + r + "</span>) &div; (<span class='g'>" + curFy + "</span> &times; <span class='gr'>" + r + "</span>) = <b><span class='r'>" + fx + "</span> &div; <span class='g'>" + fy + "</span></b> = " + (fx / fy) + " (same decimal value, larger numbers).<br /><br />";
+        str += "(<span class='r'>" + curFx + "</span> &times; <span class='gr'>" + r + "</span>) &div; (<span class='g'>" + curFy + "</span> &times; <span class='gr'>" + r + "</span>) = <b><span class='r'>" + fx + "</span> &div; <span class='g'>" + fy + "</span></b> = " + ( fx / fy ) + " (same decimal value, larger numbers).<br /><br />";
         str += "Even with larger numbers, it still breaks down into the exact same parts: <input type='button' value='Reverse fraction " + fx + "&div;" + fy + "' onclick='getPartsFract(" + r + ");' /><br /><br />";
-        str += "<div class='gr'><b>How Fraction Reduction (GCD) Works:</b> Whatever common factor we multiplied both sides by (<span class='gr'>" + r + "</span>) is always the last non-zero number left right before hitting zero. If the fraction is already in its smallest form, that last number is 1. Dividing both sides by this Greatest Common Divisor (GCD) always shrinks any fraction to its smallest.</div><br />";
+        str += "<div class='gr'><b>How Fraction Reduction (GCD) Works:</b> Whatever common factor we multiplied both sides by (<span class='gr'>" + r + "</span>) is always the last non-zero number left right before hitting zero. If the fraction is already in its smallest form, that last number is 1. Dividing both sides by this Greatest Common Divisor (GCD) always shrinks any fraction to its simplest form.</div><br />";
       }
 
       o.innerHTML = str + "<input type='button' value='Go back to adding parts to fraction' onclick='bAddPartsFract()' /></div><br />"; o.scrollIntoView();
@@ -500,89 +531,89 @@
     function bAddPartsFract() { var o = document.getElementById("fRev"); o.innerHTML = fractWork; o.scrollIntoView(); }
 
     /***********************************************************************************
-    Show how we get the parts of an number.
+    Shared step renderer for getParts() and getNextPart().
     ***********************************************************************************/
-
-    function renderPartStep( v, i, b, exp, PI )
+    function renderPartStep( n, i, exp )
     {
-      var sc = b != undefined, r = v.reValue(), t = ( r + "" ).split( "." ), dec = ( t.length > 1 ? "." + t[ 1 ] : "" );
-      var bn = sc ? b[ Math.min( b.length - 1, i ) ] : 1, take = ( !PI || r < 4 ) ? ( r & -1 ) : 6, str = "";
+      var sc = n.b.some( function ( x ) { return x != 1; } );
+      var r = n.r[ i ], t = ( r + "" ).split( "." ), dec = ( t.length > 1 ? "." + t[ 1 ] : "" );
+      var take = n.a[ i ], bn = n.b[ i ], nextR = n.r[ i + 1 ], str = "";
 
       str += "The value before the decimal point of <span class='b'>" + t[ 0 ] + "</span>" + dec + " is <span class='b'>" + t[ 0 ] + "</span>, ";
 
-      if ( !PI || r < 4 )
+      if ( take == ( r & -1 ) )
       {
-        str += "which makes our reciprocal parts <span class='b'>" + ( v.length != 0 ? v.a + "," : "" ) + t[ 0 ] + "</span>...<br />";
-        v = v.split( take, bn ); r -= take;
-        str += "We take away the value before the decimal point, leaving " + r + ".<br />";
-        exp = "<span class='yu'>" + bn + "</span>&div;(" + exp + "-<span class='b'>" + t[ 0 ] + "</span>)";
+        str += "which makes our reciprocal parts <span class='b'>" + n.a.slice( 0, i + 1 ) + "</span>...<br />";
+        str += "We take away the value before the decimal point, leaving " + ( r - take ) + ".<br />";
       }
       else
       {
-        str += "instead we only take <span class='b'>6</span> away, which makes our reciprocal parts <span class='b'>" + ( v.length != 0 ? v.a + "," : "" ) + "6</span>...<br />";
-        v = v.split( 6, bn ); r -= 6;
-        str += "We take away <span class='b'>6</span>, leaving " + r + ".<br /><br />As long as the value we are dividing into is larger, we can divide to the next part.<br />";
-        exp = "<span class='yu'>" + bn + "</span>&div;(" + exp + "-<span class='b'>6</span>)";
+        str += "instead we take <span class='b'>" + take + "</span> away, which makes our reciprocal parts <span class='b'>" + n.a.slice( 0, i + 1 ) + "</span>...<br />";
+        str += "We take away <span class='b'>" + take + "</span>, leaving " + ( r - take ) + ".<br /><br />As long as the value we are dividing into is larger, we can divide to the next part.<br />";
       }
 
-      if ( v == 0 )
+      exp = "<span class='yu'>" + bn + "</span>&div;(" + exp + "-<span class='b'>" + take + "</span>)";
+
+      if ( nextR === 0 || i + 1 >= n.length )
       {
-        if ( r != 0 )
+        if ( ( r - take ) != 0 && nextR === 0 )
         {
-          str += "<br />The remaining value " + r + " cannot be divided into any more parts as we have reached the accuracy limit of a float64 number.<br />";
+          str += "<br />The remaining value " + ( r - take ) + " cannot be divided into any more parts as we have reached the accuracy limit of a float64 number.<br />";
           str += "Note: Values past this 2<sup>53</sup> limit that extend beyond float64 precision are incomplete or partial.<br /><br />";
         }
-        else
+        else if ( nextR === 0 )
         {
-          str += "The remaining value " + r + " cannot be divided into any more parts.<br /><br />";
+          str += "The remaining value 0 cannot be divided into any more parts.<br /><br />";
         }
-        str += "<hr />" + exp + " = " + v.reValue() + "<hr />";
-        return ( { v: v, exp: exp, str: str, done: true } );
+        str += "<hr />" + exp + " = " + nextR + "<hr />";
+        return ( { exp: exp, str: str, done: nextR === 0 } );
       }
 
       if ( sc )
       {
-        var bList = [];
-        for ( var i2 = 0; i2 < b.length; i2++ ) { bList.push( i2 == Math.min( b.length - 1, i ) ? "<span class='yu'>" + b[ i2 ] + "</span>" : b[ i2 ] ); }
-        str += "We divide the value into Scale B = " + bList.join( "," ) + "<br /><span class='yu'>" + bn + "</span>&div;" + r + " = " + ( r = bn / r ) + "<br /><br />";
+        var bList = n.b.map( function ( val, idx ) { return idx == i ? "<span class='yu'>" + val + "</span>" : val; } );
+        str += "We divide the value into Scale B = " + bList.join( "," ) + "<br /><span class='yu'>" + bn + "</span>&div;" + ( r - take ) + " = " + nextR + "<br /><br />";
       }
       else
       {
-        str += "We divide the value into one to find the next reciprocal part: <span class='yu'>1</span>&div;" + r + " = " + ( r = 1 / r ) + "<br /><br />";
+        str += "We divide the value into one to find the next reciprocal part: <span class='yu'>1</span>&div;" + ( r - take ) + " = " + nextR + "<br /><br />";
       }
 
-      str += "As one line: <span class='yu'>" + bn + "</span>&div;(<span class='b'>" + t[ 0 ] + "</span>" + dec + "-<span class='b'>" + t[ 0 ] + "</span>) = " + r + "<br /><br />";
-      str += "<hr />Combined: " + exp + " = " + v.reValue() + "<hr /><br />";
+      str += "As one line: <span class='yu'>" + bn + "</span>&div;(<span class='b'>" + t[ 0 ] + "</span>" + dec + "-<span class='b'>" + take + "</span>) = " + nextR + "<br /><br />";
+      str += "<hr />Combined: " + exp + " = " + nextR + "<hr /><br />";
 
-      return ( { v: v, exp: exp, str: str, done: false } );
+
+      return ( { exp: exp, str: str, done: false } );
     }
 
-    function getParts( v, n, b, PI )
+    var curPartN = null;
+
+    function getParts( n, count )
     {
-      var str = "<div style='background-color: rgb(68, 43, 157);'>", exp = v + "", sc = b != undefined;
+      if ( !n || !n.a ) { n = splitByParts( n ); }
+      curPartN = n;
+      var str = "<div style='background-color: rgb(68, 43, 157);'>", exp = n.r[ 0 ] + "", lim = Math.min( count || n.length, n.length );
 
-      if ( PI ) { str += "When we divide PI into parts, we end up with partial sums that are too big in size. Instead of taking the full part away, we only take <span class='b'>6</span> away after the first rational part.<hr /><br />"; }
-
-      for ( var i = 0; i < n; i++ )
+      for ( var i = 0; i < lim; i++ )
       {
-        var step = renderPartStep( v, i, b, exp, PI );
-        v = step.v; exp = step.exp; str += step.str;
+        var step = renderPartStep( n, i, exp );
+        exp = step.exp; str += step.str;
         if ( step.done ) { return ( str + "</div>" ); }
       }
 
-      return ( str + ( v != 0 ? "<div><input type='button' value='Find next part' onclick='getNextPart(this, " + v.r[ 0 ] + ",[" + v.a + "]," + ( sc ? "[" + b + "]" : "undefined" ) + ",\"" + exp.replace( /'/g, "\\\"" ) + "\"," + PI + ")'></div>" : "" ) + "</div>" );
+      return ( str + ( lim < n.length ? "<div><input type='button' value='Find next part' onclick='getNextPart(this," + lim + ")'></div>" : "" ) + "</div>" );
     }
 
-    function getNextPart( e, v, parts, b, exp, PI )
+    function getNextPart( e, i )
     {
-      exp = exp.replace( /"/g, "'" );
-      var sc = b != undefined;
-      for ( var i = 0; i < parts.length; v = v.split( parts[ i ], sc ? b[ Math.min( b.length - 1, i ) ] : 1 ), i++ );
+      var exp = curPartN.r[ 0 ] + "";
+      for ( var k = 0; k < i; k++ )
+      {
+        exp = "<span class='yu'>" + curPartN.b[ k ] + "</span>&div;(" + exp + "-<span class='b'>" + curPartN.a[ k ] + "</span>)";
+      }
 
-      var step = renderPartStep( v, i, b, exp, PI );
-      v = step.v; exp = step.exp;
-
-      e.parentElement.innerHTML = step.str + ( !step.done && v != 0 ? "<div><input type='button' value='Find next part' onclick='getNextPart(this, " + v.r[ 0 ] + ",[" + v.a + "]," + ( sc ? "[" + b + "]" : "undefined" ) + ",\"" + exp.replace( /'/g, "\\\"" ) + "\"," + PI + ")'></div>" : "" );
+      var step = renderPartStep( curPartN, i, exp );
+      e.parentElement.innerHTML = step.str + ( !step.done && ( i + 1 ) < curPartN.length ? "<div><input type='button' value='Find next part' onclick='getNextPart(this," + ( i + 1 ) + ")'></div>" : "" );
     }
 
     /***********************************************************************************
@@ -915,17 +946,70 @@
 
     vect.prototype.toString = function () { var o = "Vect=" + this.v + "\r\n\r\n"; for (var i = 0; i < this.val.length; i++) { o += "x" + i + "=A:" + this.val.a[i] + ", B:1\r\n"; } return (o + (this + 0)); }
 
+     /***********************************************************************************
+    Helper: Split any decimal value or vector ratio by bParts and optional aParts,
+    returning the native FL64 Number object `n` with n.a, n.b, n.r, n.fx, n.fy populated.
+    Used to convert examples on page into real expansions and data.
+    ***********************************************************************************/
+
+    function splitByParts( val, bParts, aParts )
+    {
+      var hasA = Array.isArray( aParts ) && aParts.length > 0;
+      var hasB = Array.isArray( bParts ) && bParts.length > 0;
+      var dispVal = "", rawNum = 0;
+
+      //If already a split FL64 Number object and no new bParts/aParts override is given, return it directly.
+      if ( val instanceof Number && val.length > 0 && !hasB && !hasA )
+      {
+        if ( val.dispVal === undefined ) { val.dispVal = val.primitive(); }
+        return ( val );
+      }
+
+      if ( val instanceof Number )
+      {
+        rawNum = val.primitive();
+        dispVal = val.dispVal !== undefined ? val.dispVal : rawNum;
+      }
+      else if ( Array.isArray( val ) )
+      {
+        dispVal = val.join( "," );
+        rawNum = ( new vect( val ) ).pv.primitive();
+      }
+      else if ( typeof val === "string" && val.indexOf( "," ) >= 0 )
+      {
+        var vArr = val.replace( /[\[\]]/g, "" ).split( "," ).map( function ( x ) { return parseInt( x, 10 ); } );
+        dispVal = vArr.join( "," );
+        rawNum = ( new vect( vArr ) ).pv.primitive();
+      }
+      else
+      {
+        rawNum = typeof val === "number" ? val : parseFloat( val + "" );
+        dispVal = rawNum;
+      }
+
+      var n = new Number( rawNum );
+      n.dispVal = dispVal;
+
+      while ( n != 0 && n.length < 25 )
+      {
+        n = n.split(
+          hasA ? aParts[ Math.min( n.length, aParts.length - 1 ) ] : NaN,
+          hasB ? bParts[ Math.min( n.length, bParts.length - 1 ) ] : 1
+        );
+      }
+      return ( n );
+    }
+
     /***********************************************************************************
-    Analyze users input.
+    Analyze user's input.
     ***********************************************************************************/
 
     var isVect = false, isPhi = false, getInput = function ()
     {
-      n = document.getElementById("iv").value; parts = document.getElementById("pt").value;
+      var n = document.getElementById("iv").value, parts = document.getElementById("pt").value;
+      var bv = [], origVec = [], out = document.getElementById("out"); isPhi = true;
 
-      var bv = [], out = document.getElementById("out"); isPhi = true;
-
-      if (isVect = n.indexOf(",") > 0) { n = n.split(","); for (var i1 = 0; i1 < n.length; i1++) { n[i1] = parseInt(n[i1], 10); if (isNaN(n[i1])) { alert("Bad vector input!"); return; } } }
+      if (isVect = n.indexOf(",") > 0) { n = n.split(","); for (var i1 = 0; i1 < n.length; i1++) { n[i1] = parseInt(n[i1], 10); if (isNaN(n[i1])) { alert("Bad vector input!"); return; } } origVec = n.slice(); }
       else { n = parseFloat(n); if (isNaN(n)) { alert("Bad number input!"); return; } }
       parts = parseInt(parts, 10); if (isNaN(parts)) { alert("Enter a number value for the number of parts you wish to split the number or calculate the vector to!"); return; }
 
@@ -933,7 +1017,7 @@
 
       if (isVect)
       {
-        //If the vector is the root of an number.
+        //If the vector is the root of a number.
 
         bv = n.slice(0, n.length - 1); out.innerHTML += "<h1>Vector pre-analysis</h1>";
 
@@ -984,7 +1068,7 @@
 
         out.innerHTML += "We can fold reciprocal parts back into a number by adding the parts together and dividing them into <span class='yu'>1</span>.<br /><br />";
 
-        out.innerHTML += addParts(v, 2); n = v.valueOf();
+        out.innerHTML += addParts(v.val, 2); n = v.valueOf();
 
         out.innerHTML += "<br />This gives us the number " + n + "";
       }
@@ -993,7 +1077,9 @@
 
       out.innerHTML += "We find the reciprocal parts of our number " + n + " by taking away the whole number before the decimal point and dividing what remains into <span class='yu'>1</span>. " + (isVect ? "This is the exact reverse of how we summed the vector into a number." : "") + "<br /><br />";
 
-      out.innerHTML += getParts(n, 2); n = n.splitAll();
+      n = n.splitAll();
+
+      out.innerHTML += getParts(n, 2);
 
       for (var i = 0, e = Math.min(9, n.length); i < e && isPhi; isPhi = (Math.abs(n.a[i++]) == 1));
 
@@ -1001,7 +1087,7 @@
 
       out.innerHTML += "The reciprocal parts can be added together into converging fractions.<br /><br />";
 
-      out.innerHTML += "<div style='scroll-margin-top:48px;' id='fRev'>" + addPartsFract(n.a, undefined, 3) + "<br />" + (isPhi ? spPat() : "<div>Each reciprocal part adds together to form a spiral and a unique number ratio. <input type='button' value='Show more info' onclick='spPat(this.parentElement);' /><br /><br /></div>") + "</div>";
+      out.innerHTML += "<div style='scroll-margin-top:48px;' id='fRev'>" + addPartsFract(n, 3) + "<br />" + (isPhi ? spPat() : "<div>Each reciprocal part adds together to form a spiral and a unique number ratio. <input type='button' value='Show more info' onclick='spPat(this.parentElement);' /><br /><br /></div>") + "</div>";
 
       out.innerHTML += "All numbers can be broken down this way and folded into their smallest fraction. Whether we step by decimal value or by fraction, the reverse view demonstrates this in detail—and reveals how the GCD algorithm works.<br /><br />";
 
@@ -1020,78 +1106,96 @@
         out.innerHTML += "The vector combination you used terminates and can be expressed as an exact whole number or fraction.";
       }
 
-      out.innerHTML += "Note that a generalized form lets us express complex ratios as clean sequences instead of chaotic parts. Would you like to explore the generalized expansion form? <input type='button' value='Show info' onclick='genExpansion(" + n.calc() + ",[2, 3, 4],true);' /><br /><br /><hr />";
+      var genTarget = isVect ? ("[" + origVec + "]") : n.r[0];
+      out.innerHTML += "Note that a generalized form lets us express complex ratios as clean sequences instead of chaotic parts. Would you like to explore the generalized expansion form? <input type='button' value='Show info' onclick=\"genExpansion(splitByParts(" + genTarget + ",[2, 3, 4]),true);\" /><br /><br /><hr />";
 
       document.getElementById("y").scrollIntoView();
     }
 
     /***********************************************************************************
-    Show what generalized expansion form is.
+    Show what generalized expansion form is (supports decimal numbers, vector ratios.
     ***********************************************************************************/
 
     function genInput( rand )
     {
-      var val = parseFloat( document.getElementById( "iv" ).value ), b = []; if ( isNaN( val ) ) { alert( "Please enter a valid number." ); }
+      var raw = document.getElementById( "iv" ).value.trim(), bParts = [];
 
-      // Randomize input B.
-      if ( rand ) { for ( var i = 0, len = Math.floor( Math.random() * 10 ) + 1; i < len; b[ i++ ] = Math.floor( Math.random() * 10 ) + 1 ); }
+      if ( raw.indexOf( "," ) > 0 )
+      {
+        var vArr = raw.split( "," );
+        for ( var i = 0; i < vArr.length; i++ )
+        {
+          if ( isNaN( parseInt( vArr[ i ], 10 ) ) ) { alert( "Bad vector input!" ); return; }
+        }
+      }
+      else if ( isNaN( parseFloat( raw ) ) )
+      {
+        alert( "Please enter a valid number or vector (e.g. 1,0,0,88)." );
+        return;
+      }
 
-      // Else get user input.
+      //Randomize input B.
+      if ( rand ) { for ( var i = 0, len = Math.floor( Math.random() * 10 ) + 1; i < len; bParts[ i++ ] = Math.floor( Math.random() * 10 ) + 1 ); }
+
+      //Else get user input.
       else
       {
         var parts = document.getElementById( "bD" ).value.split( "," );
-
-        for ( var i = 0; i < parts.length; i++ ) { if ( isNaN( b[ i ] = Math.abs( parseInt( parts[ i ] ) ) ) ) { alert( "Enter valid numbers for Scale (B)." ); return; } }
-
-        parts = undefined;
+        for ( var i = 0; i < parts.length; i++ ) { if ( isNaN( bParts[ i ] = Math.abs( parseInt( parts[ i ] ) ) ) ) { alert( "Enter valid numbers for Scale (B)." ); return; } }
       }
 
-      genExpansion( val, b ); document.getElementsByTagName( "table" )[ 1 ].scrollIntoView();
+      genExpansion( splitByParts( raw, bParts ) );
+      document.getElementsByTagName( "table" )[ 1 ].scrollIntoView();
     }
 
-    function genExpansion( val, b, bd, isPI )
+    function genExpansion( n, bd )
     {
+      if ( !n || !n.a ) { n = splitByParts( n ); }
       if ( bd )
       {
         out = document.getElementsByClassName( "page" )[ 0 ]; splitWorkData = out.innerHTML;
+        splitWorkState = {
+          iv: document.getElementById( "iv" ).value,
+          partN: curPartN,
+          addN: curAddN,
+          fractN: curFractN
+        };
         out.innerHTML = "<div id='y' style='width:100%;height:48px;'></div><table border='1' style='position:fixed;top:0px;width:100%;'>" +
-        "<tr><td><center>Value</center></td><td rowspan='2' style='width:100%;'><input style='width:100%;height:3em;' type='button' value='calc' onclick='genInput();' /></td></tr>" +
-        "<tr><td><input type='text' value='" + val + "' id='iv' onclick='this.select();' /></td></tr></table>" +
+        "<tr><td><center>Value or Vector</center></td><td rowspan='2' style='width:100%;'><input style='width:100%;height:3em;' type='button' value='calc' onclick='genInput();' /></td></tr>" +
+        "<tr><td><input type='text' value='" + n.dispVal + "' id='iv' onclick='this.select();' /></td></tr></table>" +
         "<h1>Generalized form.</h1>" +
         "In the generalized expansion form, we stop dividing our value into one to find the next part. Instead, we pick the scale values (B) we wish to divide by.<br /><br />" +
         "For example, dividing into 2 instead of 1 makes all parts twice as large, and dividing into 3 instead of 1 makes all parts three times as large.<br /><br />" +
         "Although simple, this lets us express complex sequences as clean polynomial patterns. Every algebraic vector ratio translates directly onto the main dimensional spine (where A and B differ by 1D, with A = dim - 1 and B = dim), while transcendental numbers like PI and e sit off-spine in the lattice gaps between vectors.<br /><br />" +
-        "The tool below lets you pick what you want to divide by.<br /><br />" +
+        "The tool below lets you enter any decimal number or vector ratio (such as <b>1,8,99</b>) and pick what Scale (B) you want to divide by.<br /><br />" +
         "<table border='1' style='position:sticky;left:0px;top:48px;width:100%;scroll-margin-top:48px;'><tr><td><center>Scale (B)</center></td><td rowspan='2' style='width:100%;'>" +
         "<input style='width:50%;height:3em;' type='button' value='Use input' onclick='genInput();' /><input style='width:50%;height:3em;' type='button' value='Random Input' onclick='genInput(true);' /></td></tr>" +
-        "<tr><td><input type='text' value='" + b + "' id='bD' /></td></tr></table><br /><div id='out'></div>";
+        "<tr><td><input type='text' value='" + n.b + "' id='bD' /></td></tr></table><br /><div id='out'></div>" +
+        "<div id='dimGrid'>Explore the Dimensional Grid: On-Spine Vectors vs. Off-Spine Transcendentals (e &amp; PI) <input type='button' value='Show Info' onclick='explainNthDimGen();' /></div>" +
+        "<br /><br /><hr />Go back to the vector expansion tool <input type='button' value='back' onclick='out = document.getElementsByClassName(\"page\")[0]; out.innerHTML = splitWorkData; document.getElementById(\"iv\").value = splitWorkState.iv; curPartN = splitWorkState.partN; curAddN = splitWorkState.addN; curFractN = splitWorkState.fractN; document.getElementById(\"y\").scrollIntoView();' /><hr /><br />";
       }
       else
       {
-        document.getElementById( "iv" ).value = val; document.getElementById( "bD" ).value = b;
+        document.getElementById( "iv" ).value = n.dispVal; document.getElementById( "bD" ).value = n.b;
       }
 
       out = document.getElementById( "out" );
 
-      var n = new Number( val ); while ( n != 0 ) { n = n.split( ( !isPI || n.length == 0 ) ? n.reValue() & -1 : 6, b[ Math.min( n.length, b.length - 1 ) ] ); }
+      out.innerHTML = "Solve for B algorithm <input type='button' value='Find B' onclick='findB(this," + n.primitive() + ",2);' /><br /><br />";
 
-      out.innerHTML = "Solve for B algorithm <input type='button' value='Find B' onclick='findB(this," + n.calc() + ",2);' /><br /><br />";
+      out.innerHTML += getParts( n, 2 ) + "<br />This makes our reciprocal parts <span class='b'>" + n.a + "</span>, which are standardly called parts \"A\".<br /><br />";
 
-      out.innerHTML += getParts( val, 2, b, isPI ) + "<br />This makes our reciprocal parts <p class='b'>" + n.a + "</p>, which are standardly called parts \"A\".<br /><br />";
+      out.innerHTML += "<table border='1px'><tr><td>A</td><td><span class='b'>" + n.a.join( "</span></td><td><span class='b'>" ) + "</span></td></tr><tr><td>B</td><td><span class='yu'>" + n.b.join( "</span></td><td><span class='yu'>" ) + "</span></td></tr></table><br />";
 
-      out.innerHTML += "<table border='1px'><tr><td>A</td><td><p class='b'>" + n.a.join( "</p></td><td><p class='b'>" ) + "</p></td></tr><tr><td>B</td><td><p class='yu'>" + n.b.join( "</p></td><td><p class='yu'>" ) + "</p></td></tr></table><br />";
-
-      out.innerHTML += "The standard name for what we divide into is parts \"B\" = <p class='yu'>" + n.b + "</p>. Normally, all \"B\" values are one, so we do not need to show both A and B this way.<br /><br />"; n.val = n;
+      out.innerHTML += "The standard name for what we divide into is parts \"B\" = <span class='yu'>" + n.b + "</span>. Normally, all \"B\" values are one, so we do not need to show both A and B this way.<br /><br />";
 
       out.innerHTML += "We can fold back to a number by adding the parts up and dividing by B.<br /><br />" + addParts( n, 3 ) + "<br />";
 
-      out.innerHTML += "<div id='fRev'>" + addPartsFract( n.a, n.b, 3 ) + "</div><br />";
+      out.innerHTML += "<div id='fRev'>" + addPartsFract( n, 3 ) + "</div><br />";
 
-      out.innerHTML += "When both A and B (Scale) follow polynomial patterns per step, the resulting convergents form an exact fraction series that approaches the target number at higher and higher accuracy.<br /><br />";
+      out.innerHTML += "When both A and B (Scale) follow polynomial patterns per step, the resulting convergents form an exact fraction series that approaches the target number at higher and higher accuracy. In reverse, the same way we sum a fraction series from A and B parts can also be run backwards to fold any fraction series into generalized form.<br /><br />";
 
-      out.innerHTML += "Explore the Dimensional Grid: On-Spine Vectors vs. Off-Spine Transcendentals (e &amp; PI) <input type='button' value='Show Info' onclick='explainNthDimGen(this);' />";
-
-      out.innerHTML += "<br /><br /><hr />Go back to the vector expansion tool <input type='button' value='back' onclick='out = document.getElementsByClassName(\"page\")[0];out.innerHTML = splitWorkData;document.getElementById(\"y\").scrollIntoView();' /><hr /><br />";
+      out.innerHTML += "All algebraic vector-summed ratios translate directly into generalized expansions, while transcendental numbers sit off-spine in the same dimensional grid. Both can also be expanded into fraction series.<br /><br />";
 
       document.getElementById( "y" ).scrollIntoView();
     }
@@ -1100,9 +1204,10 @@
     Show how nth dimensional numbers are solved and higher using generalized form if user prompts.
     ***********************************************************************************/
 
-    function explainNthDimGen( out )
+    function explainNthDimGen()
     {
-      out.outerHTML = "<h1>The Dimensional Grid: On-Spine vs. Off-Spine</h1><div id='info'></div>"; out = document.getElementById( "info" );
+      var out = document.getElementById( "dimGrid" );
+      out.innerHTML = "<h1>The Dimensional Grid: On-Spine vs. Off-Spine</h1><div id='info'></div>"; out = document.getElementById( "info" );
 
       out.innerHTML += "<img src='https://recoskie.github.io/AI-Matrix/docs/figs/fig1.jpg' style='width:100%;max-width:2139px;' /><br /><br />";
 
@@ -1154,7 +1259,7 @@
 
       out.innerHTML += "<table border='1px'><tr><td>A</td><td><p class='b'>" + a.join( "</p></td><td><p class='b'>" ) + "</p></td></tr><tr><td>B</td><td><p class='yu'>" + b.join( "</p></td><td><p class='yu'>" ) + "</p></td></tr></table><br />";
 
-      var v = NaN; for ( var i = 0; i < a.length; v = v.split( a[ i ], b[ i ] ), i++ ); out.innerHTML += "<input type='button' value='Show natural log (e)' onclick='genExpansion(" + v.calc() + ",[" + b + "])' />";
+      var v = NaN; for ( var i = 0; i < a.length; v = v.split( a[ i ], b[ i ] ), i++ ); out.innerHTML += "<input type='button' value='Show natural log (e)' onclick='genExpansion(splitByParts(" + v.calc() + ",[" + b + "],[" + a + "]))' />";
 
       out.innerHTML += "<h2>The number PI (&pi;) &mdash; Off-Spine (0D, 2D)</h2>";
 
@@ -1177,7 +1282,7 @@
 
       out.innerHTML += "<table border='1px'><tr><td>A</td><td><p class='b'>" + a.join( "</p></td><td><p class='b'>" ) + "</p></td></tr><tr><td>B</td><td><p class='yu'>" + b.join( "</p></td><td><p class='yu'>" ) + "</p></td></tr></table><br />";
 
-      var v = NaN; for ( var i = 0; i < a.length; v = v.split( a[ i ], b[ i ] ), i++ ); out.innerHTML += "<input type='button' value='Show PI' onclick='genExpansion(" + v.calc() + ",[" + b + "],false,true)' /><br /><br />";
+      var v = NaN; for ( var i = 0; i < a.length; v = v.split( a[ i ], b[ i ] ), i++ ); out.innerHTML += "<input type='button' value='Show PI' onclick='genExpansion(splitByParts(" + v.calc() + ",[" + b + "],[" + a + "]))' /><br /><br />";
 
       out.innerHTML += "The values for B can also be calculated quickly as odd squares: <p class='yu'>1&times;1=1</p>, 1+2=3, <p class='yu'>3&times;3=9</p>, 3+2=5, <p class='yu'>5&times;5=25</p>, 5+2=7, <p class='yu'>7&times;7=49</p>, 7+2=9, <p class='yu'>9&times;9=81</p>, 9+2=11...";
 
@@ -1231,57 +1336,89 @@
     Show the find B theorem.
     ***********************************************************************************/
 
-    var curB = 1, sbEnd = -1; function findB(el,val,n,c)
+    /***********************************************************************************
+    Show the find B theorem.
+    ***********************************************************************************/
+
+    var curB = 1, sbEnd = -1, curFindB = null;
+
+    function findB( el, val, n, c )
     {
-      var str = "", init = !c;
-      
-      if(init)
+      var str = "", init = !c, t = [], b = 0, i = 0;
+
+      if ( init )
       {
         curB = 1;
-        str = "<div style='background-color: rgb(68, 43, 157);'>";
+        curFindB = new Number( typeof val === "number" ? val : val.primitive() );
+        str = "<div style='background-color: rgb(68, 43, 157); padding: 10px;'>";
         str += "<hr />We can adjust B (scale) to make all parts the same in value. We use one more rule where B (scale) must be the same or larger.<hr />";
         str += "To find the value for B we divide the value into its next part.<br /><br />";
       }
 
-      for(var i = 0, b=0; i < n && val > 0;i++)
+      val = curFindB;
+
+      for ( i = 0; i < n && val > 0; i++ )
       {
-        sbEnd -= 1; if(c) { str += "To find the value for next B we divide the value into its next part.<br /><br />"; }
+        sbEnd -= 1;
+        if ( c ) { str += "To find the value for next B we divide the value into its next part.<br /><br />"; }
 
-        val = val.split(); t = (val.r[i].toFixed(5)+"").split(".");
+        var idx = val.length;
+        val = val.split();
+        t = ( val.r[ idx ].toFixed( 5 ) + "" ).split( "." );
 
-        str += "<hr /><p class='yu'>1</p>&div;(<p class='b'>" + t[0] + "</p>" + (t[1] ? t[1] : "") + "-<p class='b'>" + t[0] + "</p>)=<p class='gr'>"+val.r[i+1].toFixed(5)+"</p><br />";
+        str += "<hr /><span class='yu'>1</span>&div;(<span class='b'>" + t[ 0 ] + "</span>" + ( t[ 1 ] ? "." + t[ 1 ] : "" ) + "-<span class='b'>" + t[ 0 ] + "</span>)=<span class='gr'>" + val.r[ idx + 1 ].toFixed( 5 ) + "</span><br />";
 
         str += "Now we ask what we need to divide by to make the next part the same in size.<br />";
 
-        str += "<p class='b'>" + t[0] + "</p>&div;<p class='gr'>"+val.r[i+1].toFixed(5)+"</p> = <p class='yu'>" + (b = Math.floor(val.r[i]) / val.r[i+1]).toFixed(5) + "</p>";
+        b = Math.floor( val.r[ idx ] ) / val.r[ idx + 1 ];
+        str += "<span class='b'>" + t[ 0 ] + "</span>&div;<span class='gr'>" + val.r[ idx + 1 ].toFixed( 5 ) + "</span> = <span class='yu'>" + b.toFixed( 5 ) + "</span>";
 
-        str += " to next closest whole number <p class='yu'>" + (b=Math.ceil(b)) + "</p>.<br />";
+        b = Math.ceil( b );
+        str += " to next closest whole number <span class='yu'>" + b + "</span>.<br />";
 
-        if(b < curB)
+        if ( b < curB )
         {
-          str += "Our previous value for B is <p class='yu'>" + (b=curB) + "</p> is larger so we use the larger value.<br />";
+          b = curB;
+          str += "Our previous value for B is <span class='yu'>" + b + "</span> which is larger so we use the larger value.<br />";
         }
         else
         {
-          str += "Our new value for B is <p class='yu'>" + (curB=b) + "</p>.<br />";
+          curB = b;
+          str += "Our new value for B is <span class='yu'>" + curB + "</span>.<br />";
         }
 
-        str += "We now calculate the next part dividing into our new value for B.<br />"; val = val.setB(i,b);
-
-        "<p class='yu'>1</p>&div;(<p class='b'>" + t[0] + "</p>" + (t[1] ? t[1] : "") + "-<p class='b'>" + t[0] + "</p>)=<p class='gr'>"+val.r[i+1].toFixed(5)+"</p>"; c = true;
+        str += "We now calculate the next part dividing into our new value for B.<br />";
+        val = val.setB( idx, b );
+        str += "<span class='yu'>" + b + "</span>&div;(<span class='b'>" + t[ 0 ] + "</span>" + ( t[ 1 ] ? "." + t[ 1 ] : "" ) + "-<span class='b'>" + t[ 0 ] + "</span>)=<span class='gr'>" + val.r[ idx + 1 ].toFixed( 5 ) + "</span><br /><br />";
+        c = true;
       }
 
-      if(sbEnd > 0 || init) { str += "<div><input type='button' value='Find next part' onclick='findB(this," + val.reValue() + ", 1, true)' /></div>"; }
+      curFindB = val;
 
-      if(init)
+      if ( sbEnd > 0 || init )
       {
-        sbEnd = 0; while(val > 0) { sbEnd += 1; val = val.split(); val = val.setB(i,Math.max(Math.ceil((val.r[i]&-1) / val.r[i+1]),val.b[i-1])); i++; }
+        str += "<div><input type='button' value='Find next part' onclick='findB(this,null,1,true)' /></div>";
+      }
 
-        val.b[i-1] = isFinite(val.b[i-1]) ? val.b[i-1] : val.b[i-2];
+      if ( init )
+      {
+        var fullVal = new Number( val.primitive() ), k = 0;
+        sbEnd = 0;
+        while ( fullVal > 0 && k < 25 )
+        {
+          sbEnd += 1;
+          fullVal = fullVal.split();
+          var nextB = Math.max( Math.ceil( ( fullVal.r[ k ] & -1 ) / fullVal.r[ k + 1 ] ), k > 0 ? fullVal.b[ k - 1 ] : 1 );
+          fullVal = fullVal.setB( k, nextB );
+          k++;
+        }
 
-        str += "<hr /><table border='1px'><tr><td>A</td><td><p class='b'>" + val.a.join("</p></td><td><p class='b'>") + "</td></tr><tr><td>B</td><td><p class='yu'>" + val.b.join("</p></td><td><p class='yu'>") + "</td></tr></table><br />";
-        
-        str += "<input type='button' value='Use scale factors for value' onclick='genExpansion(" + val.primitive() + ",[" + val.b + "]);' />";
+        if ( k > 1 && !isFinite( fullVal.b[ k - 1 ] ) ) { fullVal.b[ k - 1 ] = fullVal.b[ k - 2 ]; }
+        sbEnd -= 2; // Account for the first 2 steps already rendered above
+
+        str += "<hr /><table border='1px'><tr><td>A</td><td><span class='b'>" + fullVal.a.join( "</span></td><td><span class='b'>" ) + "</span></td></tr><tr><td>B</td><td><span class='yu'>" + fullVal.b.join( "</span></td><td><span class='yu'>" ) + "</span></td></tr></table><br />";
+
+        str += "<input type='button' value='Use scale factors for value' onclick='genExpansion(splitByParts(" + fullVal.primitive() + ",[" + fullVal.b + "]));' />";
 
         str += "<hr />This expansion has A and B as close together as possible while growing in size, but requires adjustments due to partial part combinations. Values may need to be decreased or increased and split into more A/B parts. This method provides a close approximation when dealing with partial sums, but alternative solutions exist.<hr /></div>";
       }
@@ -1392,7 +1529,7 @@
         o.innerHTML += showDivs(v, f[0] + 1);
       }
 
-      o.innerHTML += "<input type='button' value='Show expansion' onclick='genExpansion(" + v.primitive() + ",[" + v.b + "])' /><br />";
+      o.innerHTML += "<input type='button' value='Show expansion' onclick='genExpansion(splitByParts(" + v.primitive() + ",[" + v.b + "],[" + v.a + "]))' />";
 
       if(s.y != 1) { o.innerHTML += "<br /><div class='gr'>It should be noted that flattening out a number per value this way does not guarantee A and B are folded back as far as possible and shrunk down as small as possible. Instead changing to generalized form from the vector or calculation is much more reliable and quick to find its smallest form.</div><br />"; }
       //Show the fast unified 2-step method from the calculation/vector.
@@ -1470,7 +1607,7 @@
         o.innerHTML += "Because <span class='gr'>" + ve[0] + "</span> divides evenly into both the leftover gap and recurring A, Step 1 is already in its smallest whole-number form.<br /><br />";
       }
 
-      o.innerHTML += "<input type='button' value='Show expansion' onclick='genExpansion(" + v.primitive() + ",[" + v.b + "])' />";
+      o.innerHTML += "<input type='button' value='Show expansion' onclick='genExpansion(splitByParts(" + v.primitive() + ",[" + v.b + "],[" + v.a + "]))' />";
     }
 
     function match2D(r) { for(var i1 = 0, c = 0;i1 < r.length;i1++) { c = Math.floor(r[i1] * 10000);for(var i2=0;i2<r.length;i2++) { if(c == Math.floor(r[i2] * 10000) && i1 != i2) { return([i1,i2]); } } } return([-1,0]); }
