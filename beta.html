@@ -1198,6 +1198,35 @@
     Show how nth dimensional numbers are solved and higher using generalized form if user prompts.
     ***********************************************************************************/
 
+    function renderPascalTable( aLabel, aC, bLabel, bC )
+    {
+      var nat = [ 0, 1, 2, 3, 4 ], tri = [ 0, 0, 1, 3, 6 ];
+      var html = "<table border='1'><tr><td colspan='3'>" + aLabel + "</td><td colspan='3'>" + bLabel + "</td></tr>" +
+        "<tr><td>Ones (0D)</td><td style='color:#956C03;'>Nat (1D)</td><td style='color:#DD2C74;'>Tri (2D)</td>" +
+        "<td>Ones (0D)</td><td style='color:#956C03;'>Nat (1D)</td><td style='color:#DD2C74;'>Tri (2D)</td></tr>";
+
+      for ( var r = 0; r < 5; r++ )
+      {
+        html += "<tr>" +
+          "<td>1&times;" + aC[ 0 ] + "</td>" +
+          "<td><span style='color:#956C03;'>" + nat[ r ] + "</span>&times;" + aC[ 1 ] + "</td>" +
+          "<td><span style='color:#DD2C74;'>" + tri[ r ] + "</span>&times;" + aC[ 2 ] + "</td>" +
+          "<td>1&times;" + bC[ 0 ] + "</td>" +
+          "<td><span style='color:#956C03;'>" + nat[ r ] + "</span>&times;" + bC[ 1 ] + "</td>" +
+          "<td><span style='color:#DD2C74;'>" + tri[ r ] + "</span>&times;" + bC[ 2 ] + "</td>" +
+        "</tr>";
+      }
+
+      var sumA = aC[ 0 ] + 4 * aC[ 1 ] + 6 * aC[ 2 ];
+      var sumB = bC[ 0 ] + 4 * bC[ 1 ] + 6 * bC[ 2 ];
+
+      html += "</table>Adding up the sums in the last row gives A = " +
+        "<span style='white-space:nowrap;'>1&times;" + aC[ 0 ] + " + <span style='color:#956C03;'>4</span>&times;" + aC[ 1 ] + " + <span style='color:#DD2C74;'>6</span>&times;" + aC[ 2 ] + " = <b>" + sumA + "</b></span> and B = " +
+        "<span style='white-space:nowrap;'>1&times;" + bC[ 0 ] + " + <span style='color:#956C03;'>4</span>&times;" + bC[ 1 ] + " + <span style='color:#DD2C74;'>6</span>&times;" + bC[ 2 ] + " = <b>" + sumB + "</b></span>.<br /><br />";
+
+      return ( html );
+    }
+
     function explainNthDimGen()
     {
       var out = document.getElementById( "dimGrid" );
@@ -1207,9 +1236,9 @@
 
       out.innerHTML += "Every generalized expansion is built from two polynomial sequences: the denominator sequence <b>A</b> and the numerator sequence <b>B</b>, whose coefficients come directly from the Pascal pyramid columns above: <b>Ones (0D)</b>, <b>Natural (1D)</b>, <b>Triangular (2D)</b>, and <b>Tetrahedral (3D)</b>.<br /><br />";
 
-      out.innerHTML += "&bull; <b>On-Spine Numbers (Algebraic Vectors):</b> Any number that comes from a finite polynomial vector of degree <i>d</i> folds into a <b>(d - 2)D denominator A</b> and a <b>(d - 1)D numerator B</b>—always keeping a strict <b>1D difference</b> (A = dim - 1, B = dim) along the main dimensional spine.<br /><br />";
+      out.innerHTML += "&bull; <b>On-Spine Numbers (Algebraic Vectors):</b> Any number that comes from a finite polynomial vector of degree <i>d</i> folds into a <b>(d - 2)D denominator A</b> and a <b>(d - 1)D numerator B</b>&mdash;always keeping a strict <b>1D difference</b> (A = dim - 1, B = dim) along the main dimensional spine.<br /><br />";
 
-      out.innerHTML += "&bull; <b>Off-Spine Numbers (Transcendentals):</b> Numbers with no single finite vector—such as <b>e</b> and <b>PI</b>—break that 1D difference rule. They sit <b>off-spine</b>, filling the lattice space between algebraic vectors.<br /><br />";
+      out.innerHTML += "&bull; <b>Off-Spine Numbers (Transcendentals):</b> Numbers with no single finite vector&mdash;such as <b>e</b> and <b>PI</b>&mdash;break that 1D difference rule. They sit <b>off-spine</b>, filling the lattice space between algebraic vectors.<br /><br />";
 
       out.innerHTML += "<h1>1. On-Spine Quadratic Ratios (0D, 0D) &amp; The Rational Seed</h1>";
 
@@ -1231,14 +1260,14 @@
 
       out.innerHTML += "<h1>2. On-Spine Higher Vectors (A = dim - 1, B = dim)</h1>";
 
-      out.innerHTML += "When we move above quadratics along the algebraic spine, A and B step into the <b>Natural (1D)</b>, <b>Triangular (2D)</b>, and <b>Tetrahedral (3D)</b> columns of the Pascal pyramid—always keeping a <b>1D difference</b> between denominator A and numerator B:<br /><br />";
+      out.innerHTML += "When we move above quadratics along the algebraic spine, A and B step into the <b>Natural (1D)</b>, <b>Triangular (2D)</b>, and <b>Tetrahedral (3D)</b> columns of the Pascal pyramid&mdash;always keeping a <b>1D difference</b> between denominator A and numerator B:<br /><br />";
 
       out.innerHTML += "&bull; <b>Cubic Vector (Degree 3):</b> A is a <b>1D line</b> (Natural column) and B is a <b>2D curve</b> (Triangular column).<br />";
       out.innerHTML += "&bull; <b>Quartic Vector (Degree 4):</b> A is a <b>2D curve</b> (Triangular column) and B is a <b>3D surface</b> (Tetrahedral column).<br /><br />";
 
       out.innerHTML += "Unlike 0D quadratic ratios that repeat identically, higher-dimensional expansions accumulate as <b>partial sums</b> that combine into larger fractions at every step. Whenever we know a number's vector ratio, we can solve its exact A and B polynomials directly.<br /><br />";
 
-      out.innerHTML += "<h1>3. Off-Spine Transcendentals (e and PI)</h1>";
+      out.innerHTML += "<h1>3. Off-Spine Transcendentals (e and PI) &amp; Universal Fraction Folding</h1>";
 
       out.innerHTML += "Transcendental numbers have no single finite vector, so they sit off the main spine where the dimension gap between A and B is either 0D or 2D+.<br />";
 
@@ -1246,67 +1275,40 @@
 
       out.innerHTML += "The base of the natural logarithm, e = 2.71828182845904, sits just off the algebraic spine because both A and B sit in <b>1D</b> (the Natural counting numbers, a 0D difference):<br /><br />";
 
-      out.innerHTML += "A = 2 : <p style='color:#956C03;display:inline-block;'>1, 2, 3, 4, 5, 6, 7</p> (1D)<br />";
-      out.innerHTML += "B = 1 : <p style='color:#956C03;display:inline-block;'>1, 2, 3, 4, 5, 6, 7</p> (1D)<br /><br />";
+      out.innerHTML += "A = 2 : <span style='color:#956C03;'>1, 2, 3, 4, 5, 6, 7</span> (1D)<br />";
+      out.innerHTML += "B = 1 : <span style='color:#956C03;'>1, 2, 3, 4, 5, 6, 7</span> (1D)<br /><br />";
 
       var a = [ 2, 1, 2, 3, 4, 5, 6, 7 ], b = [ 1, 1, 2, 3, 4, 5, 6, 7 ];
 
-      out.innerHTML += "<table border='1px'><tr><td>A</td><td><p class='b'>" + a.join( "</p></td><td><p class='b'>" ) + "</p></td></tr><tr><td>B</td><td><p class='yu'>" + b.join( "</p></td><td><p class='yu'>" ) + "</p></td></tr></table><br />";
+      out.innerHTML += "<table border='1px'><tr><td>A</td><td><span class='b'>" + a.join( "</span></td><td><span class='b'>" ) + "</span></td></tr><tr><td>B</td><td><span class='yu'>" + b.join( "</span></td><td><span class='yu'>" ) + "</span></td></tr></table><br />";
 
       var v = NaN; for ( var i = 0; i < a.length; v = v.split( a[ i ], b[ i ] ), i++ ); out.innerHTML += "<input type='button' value='Show natural log (e)' onclick='genExpansion(splitByParts(" + v.calc() + ",[" + b + "],[" + a + "]))' />";
 
-      out.innerHTML += "<h2>The number PI (&pi;) &mdash; Off-Spine (0D, 2D)</h2>";
+      out.innerHTML += "<h2>The number PI (&pi;), and Universal Fraction-Series Folding &mdash; Off-Spine (0D, 2D)</h2>";
 
-      out.innerHTML += "The number PI sits further off-spine in the transcendental lattice, combining a <b>0D denominator A</b> (constant 6) with a <b>2D numerator B</b> (odd squares, a 2D difference):<br /><br />";
+      out.innerHTML += "Every vector ratio, trigonometric curve (like sine and cosine), and transcendental constant can be written as a <b>fraction series</b> and folded into a generalized expansion in <b>A</b> and <b>B</b> parts&mdash;making fraction series the universal bridge between all number worlds.<br /><br />";
 
-      out.innerHTML += "<table border='1'><tr><td colspan='3'>A (0D)</td><td colspan='3'>B (2D)</td></tr>" +
-        "<tr><td>Ones (0D)</td><td style='color:#956C03;'>Nat (1D)</td><td style='color:#DD2C74;'>Tri (2D)</td><td>Ones (0D)</td><td style='color:#956C03;'>Nat (1D)</td><td style='color:#DD2C74;'>Tri (2D)</td></tr>" +
-        "<tr><td>1&times;6</td><td><p style='color:#956C03;display:inline-block;'>0</p>&times;0</td><td><p style='color:#DD2C74;display:inline-block;'>0</p>&times;0</td><td>1&times;9</td><td><p style='color:#956C03;display:inline-block;'>0</p>&times;16</td><td><p style='color:#DD2C74;display:inline-block;'>0</p>&times;8</td></tr>" +
-        "<tr><td>1&times;6</td><td><p style='color:#956C03;display:inline-block;'>1</p>&times;0</td><td><p style='color:#DD2C74;display:inline-block;'>0</p>&times;0</td><td>1&times;9</td><td><p style='color:#956C03;display:inline-block;'>1</p>&times;16</td><td><p style='color:#DD2C74;display:inline-block;'>0</p>&times;8</td></tr>" +
-        "<tr><td>1&times;6</td><td><p style='color:#956C03;display:inline-block;'>2</p>&times;0</td><td><p style='color:#DD2C74;display:inline-block;'>1</p>&times;0</td><td>1&times;9</td><td><p style='color:#956C03;display:inline-block;'>2</p>&times;16</td><td><p style='color:#DD2C74;display:inline-block;'>1</p>&times;8</td></tr>" +
-        "<tr><td>1&times;6</td><td><p style='color:#956C03;display:inline-block;'>3</p>&times;0</td><td><p style='color:#DD2C74;display:inline-block;'>3</p>&times;0</td><td>1&times;9</td><td><p style='color:#956C03;display:inline-block;'>3</p>&times;16</td><td><p style='color:#DD2C74;display:inline-block;'>3</p>&times;8</td></tr>" +
-        "<tr><td>1&times;6</td><td><p style='color:#956C03;display:inline-block;'>4</p>&times;0</td><td><p style='color:#DD2C74;display:inline-block;'>6</p>&times;0</td><td>1&times;9</td><td><p style='color:#956C03;display:inline-block;'>4</p>&times;16</td><td><p style='color:#DD2C74;display:inline-block;'>6</p>&times;8</td></tr>" +
-      "</table>";
-
-      out.innerHTML += "Adding up the sums for B in the last row gives <div style='white-space:nowrap;display:inline-block;'>1&times;9 + <p style='color:#956C03;display:inline-block;'>4</p>&times;16 + <p style='color:#DD2C74;display:inline-block;'>6</p>&times;8 = 121</div>.<br /><br />";
-
-      out.innerHTML += "For PI, A = 3 : 6, 6, 6, 6, 6... (0D) and B = 1 : 9, 25, 49, 81, 121... (2D). Even though PI has no single finite vector, its convergents can still be folded into high-dimensional vector approximations using LLL lattice reduction, allowing us to map off-spine ratios.<br /><br />";
-
-      a = [ 3, 6, 6, 6, 6, 6 ]; b = [ 1, 9, 25, 49, 81, 121 ];
-
-      out.innerHTML += "<table border='1px'><tr><td>A</td><td><p class='b'>" + a.join( "</p></td><td><p class='b'>" ) + "</p></td></tr><tr><td>B</td><td><p class='yu'>" + b.join( "</p></td><td><p class='yu'>" ) + "</p></td></tr></table><br />";
-
-      var v = NaN; for ( var i = 0; i < a.length; v = v.split( a[ i ], b[ i ] ), i++ ); out.innerHTML += "<input type='button' value='Show PI' onclick='genExpansion(splitByParts(" + v.calc() + ",[" + b + "],[" + a + "]))' /><br /><br />";
-
-      out.innerHTML += "The values for B can also be calculated quickly as odd squares: <p class='yu'>1&times;1=1</p>, 1+2=3, <p class='yu'>3&times;3=9</p>, 3+2=5, <p class='yu'>5&times;5=25</p>, 5+2=7, <p class='yu'>7&times;7=49</p>, 7+2=9, <p class='yu'>9&times;9=81</p>, 9+2=11...";
-
-      out.innerHTML += "<h1>4. Fraction Series &amp; Folding Into Generalized Form</h1>";
-
-      out.innerHTML += "Every vector can be expanded into a <b>fraction series</b>, and every off-spine transcendental also exists as a fraction series and a generalized expansion&mdash;making fraction series the universal bridge between both worlds.<br /><br />";
-
-      out.innerHTML += "Although adding in B (Scale) to choose different numbers other than 1 to divide or sum parts by seems extremely simple, it has big implications.<br /><br />";
-
-      out.innerHTML += "For example, PI starts as Leibniz's alternating fraction series:<br /><br />";
+      out.innerHTML += "Choosing different scale values for <b>B</b> (instead of always dividing into 1) looks simple, yet it unlocks clean formulas for numbers whose digits seem completely random. For example, PI starts as Leibniz's alternating fraction series:<br /><br />";
 
       out.innerHTML += "4&div;1 - 4&div;3 + 4&div;5 - 4&div;7 + 4&div;9 - 4&div;11... = 3.1415926535.<br /><br />";
 
       out.innerHTML += "Pairing each subtraction with its next term folds the alternating sum into a faster-converging positive fraction series:<br /><br />";
 
-      out.innerHTML += "<p class='r'>4&div;1 - 4&div;3</p> + <p class='g'>4&div;5 - 4&div;7</p> + <p class='r'>4&div;9 - 4&div;11</p>... = 3.1415926535<br /><br />";
+      out.innerHTML += "<span class='r'>4&div;1 - 4&div;3</span> + <span class='g'>4&div;5 - 4&div;7</span> + <span class='r'>4&div;9 - 4&div;11</span>... = 3.1415926535<br /><br />";
 
-      out.innerHTML += "<p class='r'>4&div;1 - 4&div;3</p> = 8&div;3<br />";
-      out.innerHTML += "<p class='g'>4&div;5 - 4&div;7</p> = 8&div;35<br />";
-      out.innerHTML += "<p class='r'>4&div;9 - 4&div;11</p> = 8&div;99<br />";
-      out.innerHTML += "<p class='g'>4&div;13 - 4&div;15</p> = 8&div;195<br /><br />";
+      out.innerHTML += "<span class='r'>4&div;1 - 4&div;3</span> = 8&div;3<br />";
+      out.innerHTML += "<span class='g'>4&div;5 - 4&div;7</span> = 8&div;35<br />";
+      out.innerHTML += "<span class='r'>4&div;9 - 4&div;11</span> = 8&div;99<br />";
+      out.innerHTML += "<span class='g'>4&div;13 - 4&div;15</span> = 8&div;195<br /><br />";
 
       out.innerHTML += "This creates the fraction series 8&div;3 + 8&div;35 + 8&div;99 + 8&div;195... = 3.1415926535, where each denominator follows a 2D quadratic pattern (3 + 16k + 16k<sup>2</sup>):<br /><br />";
 
-      out.innerHTML += "3 + 16&times;<p class='yu'>0</p> + 16&times;<p class='yu'>0</p><sup>2</sup> = 3<br />";
-      out.innerHTML += "3 + 16&times;<p class='yu'>1</p> + 16&times;<p class='yu'>1</p><sup>2</sup> = 35<br />";
-      out.innerHTML += "3 + 16&times;<p class='yu'>2</p> + 16&times;<p class='yu'>2</p><sup>2</sup> = 99<br />";
-      out.innerHTML += "3 + 16&times;<p class='yu'>3</p> + 16&times;<p class='yu'>3</p><sup>2</sup> = 195<br /><br />";
+      out.innerHTML += "3 + 16&times;<span class='yu'>0</span> + 16&times;<span class='yu'>0</span><sup>2</sup> = 3<br />";
+      out.innerHTML += "3 + 16&times;<span class='yu'>1</span> + 16&times;<span class='yu'>1</span><sup>2</sup> = 35<br />";
+      out.innerHTML += "3 + 16&times;<span class='yu'>2</span> + 16&times;<span class='yu'>2</span><sup>2</sup> = 99<br />";
+      out.innerHTML += "3 + 16&times;<span class='yu'>3</span> + 16&times;<span class='yu'>3</span><sup>2</sup> = 195<br /><br />";
 
-      out.innerHTML += "<h2>How That Fraction Series Folds Into A = 3 : 6, 6, 6... and B = 1 : 9, 25, 49...</h2>";
+      out.innerHTML += "<h3>How PI's Fraction Series Folds Into A = 3 : 6, 6, 6... and B = 1 : 9, 25, 49...</h3>";
 
       out.innerHTML += "Using Euler's fraction-folding rule, any two subtracting fractions fold into a single continued-fraction step: <b>(1&div;u) - (1&div;v) = 1 &div; (u + u<sup>2</sup> &div; (v - u))</b>.<br /><br />";
 
@@ -1314,14 +1316,54 @@
 
       out.innerHTML += "2. Because every consecutive odd denominator steps by <b>v - u = 2</b> (1 &rarr; 3 &rarr; 5 &rarr; 7...), scaling by 3 locks every denominator <b>A</b> to a constant <b>3 &times; 2 = 6</b> (0D):<br /><br />";
 
-      out.innerHTML += "&bull; Step 1 (u = 3): A<sub>1</sub> = <p class='b'>6</p>, &nbsp; B<sub>1</sub> = 3<sup>2</sup> = <p class='yu'>9</p><br />";
-      out.innerHTML += "&bull; Step 2 (u = 5): A<sub>2</sub> = <p class='b'>6</p>, &nbsp; B<sub>2</sub> = 5<sup>2</sup> = <p class='yu'>25</p><br />";
-      out.innerHTML += "&bull; Step 3 (u = 7): A<sub>3</sub> = <p class='b'>6</p>, &nbsp; B<sub>3</sub> = 7<sup>2</sup> = <p class='yu'>49</p><br />";
-      out.innerHTML += "&bull; Step 4 (u = 9): A<sub>4</sub> = <p class='b'>6</p>, &nbsp; B<sub>4</sub> = 9<sup>2</sup> = <p class='yu'>81</p><br /><br />";
+      out.innerHTML += "&bull; Step 1 (u = 3): A<sub>1</sub> = <span class='b'>6</span>, &nbsp; B<sub>1</sub> = 3<sup>2</sup> = <span class='yu'>9</span><br />";
+      out.innerHTML += "&bull; Step 2 (u = 5): A<sub>2</sub> = <span class='b'>6</span>, &nbsp; B<sub>2</sub> = 5<sup>2</sup> = <span class='yu'>25</span><br />";
+      out.innerHTML += "&bull; Step 3 (u = 7): A<sub>3</sub> = <span class='b'>6</span>, &nbsp; B<sub>3</sub> = 7<sup>2</sup> = <span class='yu'>49</span><br />";
+      out.innerHTML += "&bull; Step 4 (u = 9): A<sub>4</sub> = <span class='b'>6</span>, &nbsp; B<sub>4</sub> = 9<sup>2</sup> = <span class='yu'>81</span><br /><br />";
 
-      out.innerHTML += "This proves why the alternating series collapses directly into <b>A = 3 : 6, 6, 6, 6... (0D)</b> and <b>B = 1 : 9, 25, 49, 81... (2D odd squares)</b>.<br /><br />";
+      out.innerHTML += "This proves why the alternating series collapses directly into <b>A = 3 : 6, 6, 6, 6... (0D)</b> and <b>B = 1 : 9, 25, 49, 81... (2D odd squares)</b>&mdash;placing PI off-spine in the transcendental lattice with a 2D difference between A and B:<br /><br />";
 
-      out.innerHTML += "Not all generalized expansions can be paired into alternating subtractions, which is why the generalized form in A by B parts is the most complete representation&mdash;covering algebraic roots, trigonometric functions (sine and cosine), Taylor series, and off-spine transcendentals alike.<br /><br />";
+      out.innerHTML += renderPascalTable( "A (0D)", [ 6, 0, 0 ], "B (2D)", [ 9, 16, 8 ] );
+
+      out.innerHTML += "The values for B can also be calculated quickly as odd squares: <span class='yu'>1&times;1=1</span>, 1+2=3, <span class='yu'>3&times;3=9</span>, 3+2=5, <span class='yu'>5&times;5=25</span>, 5+2=7, <span class='yu'>7&times;7=49</span>, 7+2=9, <span class='yu'>9&times;9=81</span>, 9+2=11...<br /><br />";
+
+      out.innerHTML += "Even though PI has no single finite vector, its convergents can still be folded into high-dimensional vector approximations using LLL lattice reduction, allowing us to map off-spine ratios:<br /><br />";
+
+      a = [ 3, 6, 6, 6, 6, 6 ]; b = [ 1, 9, 25, 49, 81, 121 ];
+
+      out.innerHTML += "<table border='1px'><tr><td>A</td><td><span class='b'>" + a.join( "</span></td><td><span class='b'>" ) + "</span></td></tr><tr><td>B</td><td><span class='yu'>" + b.join( "</span></td><td><span class='yu'>" ) + "</span></td></tr></table><br />";
+
+      var v = NaN; for ( var i = 0; i < a.length; v = v.split( a[ i ], b[ i ] ), i++ );
+      out.innerHTML += "<input type='button' value='Show PI' onclick='genExpansion(splitByParts(" + v.calc() + ",[" + b + "],[" + a + "]))' /><br /><br />";
+
+      out.innerHTML += "<h2>Bringing It Full Circle: Folding Our Opening 0.123456... (10D Ratio) Into A and B Parts</h2>";
+
+      out.innerHTML += "Remember the growing 10D ratio from the Introduction: <b>1&div;10 = 0.1</b>, <b>12&div;100 = 0.12</b>, <b>123&div;1000 = 0.123</b>, <b>1234&div;10000 = 0.1234...</b><br /><br />";
+
+      out.innerHTML += "Taking the difference between each step turns <b>0.123456...</b> into a positive fraction series where the top counts by 1 (1D) and the bottom scales by 10:<br /><br />";
+
+      out.innerHTML += "<span class='r'>1&div;10</span> + <span class='g'>2&div;100</span> + <span class='r'>3&div;1000</span> + <span class='g'>4&div;10000</span> + <span class='r'>5&div;100000</span>... = 0.12345679...<br /><br />";
+
+      out.innerHTML += "Using Euler's fraction-folding rule and clearing the powers of 10 locks both sequences onto clean Pascal columns&mdash;a <b>1D line for A</b> (adding 11 each step) and a <b>2D quadratic curve for B</b> (-10&times;((k+1)<sup>2</sup> - 1)):<br /><br />";
+
+      out.innerHTML += renderPascalTable( "A (1D)", [ 12, 11, 0 ], "B (2D)", [ -30, -50, -20 ] );
+
+      out.innerHTML += "&bull; Step 1: A<sub>1</sub> = <span class='b'>10</span>, &nbsp; B<sub>0</sub> = <span class='yu'>1</span> &rarr; 1&div;10 = <b>0.1</b><br />";
+      out.innerHTML += "&bull; Step 2: A<sub>2</sub> = <span class='b'>12</span>, &nbsp; B<sub>1</sub> = <span class='yu'>-20</span> &rarr; 12&div;100 = <b>0.12</b><br />";
+      out.innerHTML += "&bull; Step 3: A<sub>3</sub> = <span class='b'>23</span>, &nbsp; B<sub>2</sub> = <span class='yu'>-30</span> &rarr; 123&div;1000 = <b>0.123</b><br />";
+      out.innerHTML += "&bull; Step 4: A<sub>4</sub> = <span class='b'>34</span>, &nbsp; B<sub>3</sub> = <span class='yu'>-80</span> &rarr; 1234&div;10000 = <b>0.1234</b><br />";
+      out.innerHTML += "&bull; Step 5: A<sub>5</sub> = <span class='b'>45</span>, &nbsp; B<sub>4</sub> = <span class='yu'>-150</span> &rarr; 12345&div;100000 = <b>0.12345</b><br /><br />";
+
+      out.innerHTML += "Because <b>A</b> sits in 1D and <b>B</b> sits in 2D (a 1D difference), this series stays right on the main vector spine. BEcause of how I showed it without the differences between each fraction you likely though it would be transcendental.";
+
+      var a10 = [ 0, 10, 12, 23, 34, 45, 56 ], b10 = [ 1, -20, -30, -80, -150, -240, -350 ];
+
+      out.innerHTML += "<table border='1px'><tr><td>A</td><td><span class='b'>" + a10.join( "</span></td><td><span class='b'>" ) + "</span></td></tr><tr><td>B</td><td><span class='yu'>" + b10.join( "</span></td><td><span class='yu'>" ) + "</span></td></tr></table><br />";
+
+      var v10 = NaN; for ( var i = 0; i < a10.length; v10 = v10.split( a10[ i ], b10[ i ] ), i++ );
+      out.innerHTML += "<input type='button' value='Show 0.123456... Expansion' onclick='genExpansion(splitByParts(" + v10.calc() + ",[" + b10 + "],[" + a10 + "]))' /><br /><br />";
+
+      out.innerHTML += "Not all fraction series can be paired into simple alternating subtractions like Leibniz's series for PI, which is why the generalized expansion in <b>A</b> and <b>B</b> parts is the most complete form&mdash;covering algebraic roots, trigonometric curves (sine and cosine), Taylor series, and off-spine transcendentals alike to reveal any number's exact ratio and pattern.<br /><br />";
 
       out.innerHTML += "To see how this Pascal pyramid solves multidimensional data and sequences, visit the <a target='_blank' href='https://recoskie.github.io/AI-Matrix/docs/Matrix%20Structure.html#dims'>matrix multidimensional data analyzer</a>, or explore more expansions in <a target='_blank' href='https://recoskie.github.io/Fl64/'>FL64</a>.";
     }
