@@ -1234,11 +1234,11 @@
 
       out.innerHTML += "<img src='https://recoskie.github.io/AI-Matrix/docs/figs/fig1.jpg' style='width:100%;max-width:2139px;' /><br /><br />";
 
-      out.innerHTML += "Every generalized expansion is built from two polynomial sequences: the denominator sequence <b>A</b> and the numerator sequence <b>B</b>, whose coefficients come directly from the Pascal pyramid columns above: <b>Ones (0D)</b>, <b>Natural (1D)</b>, <b>Triangular (2D)</b>, and <b>Tetrahedral (3D)</b>.<br /><br />";
+      out.innerHTML += "Every generalized expansion is built from two sequences: the denominator sequence <b>A</b> and the numerator sequence <b>B</b>, whose coefficients come directly from the Pascal pyramid columns above: <b>Ones (0D)</b>, <b>Natural (1D)</b>, <b>Triangular (2D)</b>, and <b>Tetrahedral (3D)</b>.<br /><br />";
 
-      out.innerHTML += "&bull; <b>On-Spine Numbers (Algebraic Vectors):</b> Any number that comes from a finite polynomial vector of degree <i>d</i> folds into a <b>(d - 2)D denominator A</b> and a <b>(d - 1)D numerator B</b>&mdash;always keeping a strict <b>1D difference</b> (A = dim - 1, B = dim) along the main dimensional spine.<br /><br />";
+      out.innerHTML += "&bull; <b>On-Spine Numbers (Algebraic Vectors):</b> Any number that comes from a finite vector of degree <i>d</i> folds into a <b>(d - 2)D denominator A</b> and a <b>(d - 1)D numerator B</b>&mdash;always keeping a strict <b>1D difference</b> (A = dim - 1, B = dim) along the main dimensional spine.<br /><br />";
 
-      out.innerHTML += "&bull; <b>Off-Spine Numbers (Transcendentals):</b> Numbers with no single finite vector&mdash;such as <b>e</b> and <b>PI</b>&mdash;break that 1D difference rule. They sit <b>off-spine</b>, filling the lattice space between algebraic vectors.<br /><br />";
+      out.innerHTML += "&bull; <b>Off-Spine Numbers (Transcendentals):</b> Numbers with no single finite vector&mdash;such as <b>e</b> and <b>PI</b>&mdash;break that 1D difference rule. They sit <b>off-spine</b>, filling the lattice space between vectors.<br /><br />";
 
       out.innerHTML += "<h1>1. On-Spine Quadratic Ratios (0D, 0D) &amp; The Rational Seed</h1>";
 
@@ -1253,21 +1253,28 @@
 
       out.innerHTML += "The first few parts in A and B do not have to match the repeating pattern right away. By shifting off the nearest integer seed in the vector first, we separate the initial transient parts so that A and B remain clean whole numbers forever after.<br /><br />";
 
-      out.innerHTML += "We use a colon to separate the initial seed from the repeating sequence:<br /><br />";
+      out.innerHTML += "We use a colon to separate the initial seed from the sequence:<br /><br />";
 
       out.innerHTML += "A = 0, 1 : 4, 4, 4, 4, 4, 4, 4 (0D)<br />";
-      out.innerHTML += "B = 1, 1 : 3, 3, 3, 3, 3, 3, 3 (0D)<br /><br />";
+      out.innerHTML += "B = 1, 1 : 3, 3, 3, 3, 3, 3, 3 (0D)<br />";
 
       out.innerHTML += "<h1>2. On-Spine Higher Vectors (A = dim - 1, B = dim)</h1>";
 
-      out.innerHTML += "When we move above quadratics along the algebraic spine, A and B step into the <b>Natural (1D)</b>, <b>Triangular (2D)</b>, and <b>Tetrahedral (3D)</b> columns of the Pascal pyramid&mdash;always keeping a <b>1D difference</b> between denominator A and numerator B:<br /><br />";
+      out.innerHTML += "When we move above quadratics along the vector spine, A and B step into the <b>Natural (1D)</b>, <b>Triangular (2D)</b>, and <b>Tetrahedral (3D)</b> columns of the Pascal pyramid&mdash;always keeping a <b>1D difference</b> between denominator A and numerator B:<br /><br />";
 
       out.innerHTML += "&bull; <b>Cubic Vector (Degree 3):</b> A is a <b>1D line</b> (Natural column) and B is a <b>2D curve</b> (Triangular column).<br />";
       out.innerHTML += "&bull; <b>Quartic Vector (Degree 4):</b> A is a <b>2D curve</b> (Triangular column) and B is a <b>3D surface</b> (Tetrahedral column).<br /><br />";
 
-      out.innerHTML += "Unlike 0D quadratic ratios that repeat identically, higher-dimensional expansions accumulate as <b>partial sums</b> that combine into larger fractions at every step. Whenever we know a number's vector ratio, we can solve its exact A and B polynomials directly.<br /><br />";
+      out.innerHTML += "Unlike 0D quadratic ratios that repeat identically when we divide the number into one to find the next part, higher-dimensional expansions accumulate as <b>partial sums</b> that combine into larger fractions at every step.<br /><br />";
+
+      out.innerHTML += "When we divide the value into equal parts, we get pieces from different fractions summed together&mdash;so we can't flatten it from its number value alone the way we did for 0D-to-0D quadratic ratios. However, if we only have the number, we can still divide it into parts, sum them into larger converging fractions, and expand those fractions across vector columns (just like on the main page) to find its vector ratio first (not needed if you already know the number's vector ratio and just want to see how it folds into A and B).<br /><br />";
+
+      out.innerHTML += "Once we have the vector ratio, we use the vector calculation (the second method shown under 0D-to-0D quadratic ratios above) to convert the vector directly into Pascal column multipliers for <b>A</b> and <b>B</b>, repeating the process to the <i>n</i>th dimension.<br /><br />";
+
+      out.innerHTML += "<hr /><small><i><b>Alternative Method (Fraction-Series Folding):</b> We can also solve <b>A</b> and <b>B</b> by first expanding the vector into a fraction series&mdash;which differs from standard vector reversal (<b>1&div;gap</b> per step) because we sum the columns directly without flipping the vector&mdash;and then folding that series back into A and B columns.<hr />Converting the vector directly to Pascal columns skips these extra intermediate steps.</i></small><hr /><br />";
 
       out.innerHTML += "<h1>3. Off-Spine Transcendentals (e and PI) &amp; Universal Fraction Folding</h1>";
+
 
       out.innerHTML += "Transcendental numbers have no single finite vector, so they sit off the main spine where the dimension gap between A and B is either 0D or 2D+.<br />";
 
@@ -1325,7 +1332,7 @@
 
       out.innerHTML += renderPascalTable( "A (0D)", [ 6, 0, 0 ], "B (2D)", [ 9, 16, 8 ] );
 
-      out.innerHTML += "The values for B can also be calculated quickly as odd squares: <span class='yu'>1&times;1=1</span>, 1+2=3, <span class='yu'>3&times;3=9</span>, 3+2=5, <span class='yu'>5&times;5=25</span>, 5+2=7, <span class='yu'>7&times;7=49</span>, 7+2=9, <span class='yu'>9&times;9=81</span>, 9+2=11...<br /><br />";
+      out.innerHTML += "<br />The values for B can also be calculated quickly as odd squares: <span class='yu'>1&times;1=1</span>, 1+2=3, <span class='yu'>3&times;3=9</span>, 3+2=5, <span class='yu'>5&times;5=25</span>, 5+2=7, <span class='yu'>7&times;7=49</span>, 7+2=9, <span class='yu'>9&times;9=81</span>, 9+2=11...<br /><br />";
 
       out.innerHTML += "Even though PI has no single finite vector, its convergents can still be folded into high-dimensional vector approximations using LLL lattice reduction, allowing us to map off-spine ratios:<br /><br />";
 
@@ -1354,7 +1361,7 @@
       out.innerHTML += "&bull; Step 4: A<sub>4</sub> = <span class='b'>34</span>, &nbsp; B<sub>3</sub> = <span class='yu'>-80</span> &rarr; 1234&div;10000 = <b>0.1234</b><br />";
       out.innerHTML += "&bull; Step 5: A<sub>5</sub> = <span class='b'>45</span>, &nbsp; B<sub>4</sub> = <span class='yu'>-150</span> &rarr; 12345&div;100000 = <b>0.12345</b><br /><br />";
 
-      out.innerHTML += "Because <b>A</b> sits in 1D and <b>B</b> sits in 2D (a 1D difference), this series stays right on the main vector spine. BEcause of how I showed it without the differences between each fraction you likely though it would be transcendental.";
+      out.innerHTML += "Because <b>A</b> sits in 1D and <b>B</b> sits in 2D (a 1D difference), this series stays right on the main vector spine. Because of how I showed it without the differences between each fraction you likely though it would be transcendental.";
 
       var a10 = [ 0, 10, 12, 23, 34, 45, 56 ], b10 = [ 1, -20, -30, -80, -150, -240, -350 ];
 
