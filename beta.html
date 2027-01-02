@@ -485,7 +485,7 @@
         t = ( ( fx / fy ) + "" ).split( "." ); curParts.push( t[ 0 ] ); c1 = sw ? "r" : "g"; c2 = sw ? "g" : "r";
 
         str += "<hr /><b>Step " + curParts.length + ":</b> Divide <span class='" + c1 + "'>" + fx + "</span> &div; <span class='" + c2 + "'>" + fy + "</span> = <span class='b'>" + t[ 0 ] + "</span>" + ( t.length > 1 ? "." + t[ 1 ] : "" ) + "<br />";
-        str += "&bull; Whole part: <span class='b'>" + t[ 0 ] + "</span> &rarr; Parts so far: <b>[<span class='b'>" + curParts + "</span>...]</b><br />";
+        str += "&bull; Whole part: <span class='b'>" + t[ 0 ] + "</span> &rarr; Parts so far: <b><span class='b'>" + curParts + "</span>...</b><br />";
         str += "&bull; Remainder left over: <span class='" + c1 + "'>" + fx + "</span> - (<span class='" + c2 + "'>" + fy + "</span> &times; <span class='b'>" + t[ 0 ] + "</span>) = <span class='" + c1 + "'>" + ( r = ( fx - fy * t[ 0 ] ) ) + "</span><br />";
 
         if ( Math.abs( r ) <= 1e-12 ) { fy = 0; break; }
@@ -501,7 +501,7 @@
         if ( Math.abs( fy ) > 1e-12 )
         {
           str += "&bull; Flip remainder for next step: <span class='" + c2 + "'>" + fx + "</span> &div; <span class='" + c1 + "'>" + fy + "</span> = " + ( fx / fy ) + "<br />";
-          str += "<small><i>(Same as decimal form: <span class='yu'>" + ( sc ? bScale : 1 ) + "</span> &div; (<span class='b'>" + t[ 0 ] + "</span>" + ( t.length > 1 ? "." + t[ 1 ] : "" ) + " - <span class='b'>" + t[ 0 ] + "</span>) = " + ( fx / fy ) + ")</i></small><br />";
+          str += "<small><i>Same as dividing number to next part: <span class='yu'>" + ( sc ? bScale : 1 ) + "</span> &div; (<span class='b'>" + t[ 0 ] + "</span>" + ( t.length > 1 ? "." + t[ 1 ] : "" ) + " - <span class='b'>" + t[ 0 ] + "</span> = " + ( fx / fy ) + ")</i></small><br />";
         }
 
         sw = !sw;
@@ -509,7 +509,7 @@
 
       str += "<hr /><span class='r'><b>Done:</b> Remainder reaches zero—there are no more parts left.</span><br /><br />";
 
-      if ( !sc ) { str += "Removing the whole number before the decimal and dividing what remains into 1 is the exact same operation as taking the remainder of Euclidean division.<br /><br />"; }
+      if ( !sc ) { str += "Removing the whole number before the decimal and dividing what remains into 1 is the exact same operation as taking the remainder of Euclidean division using the fraction.<br /><br />"; }
 
       if ( dif > 1 ) { str += "Notice the last non-zero divisor before hitting zero was <span class='b'>" + dif + "</span>. Dividing both sides of our enlarged fraction by <span class='b'>" + dif + "</span> reduces it back to its smallest form: (<span class='r'>" + ( curFx * dif ) + "</span> &div; <span class='b'>" + dif + "</span>) &div; (<span class='g'>" + ( curFy * dif ) + "</span> &div; <span class='b'>" + dif + "</span>) = <b><span class='r'>" + curFx + "</span> &div; <span class='g'>" + curFy + "</span></b>.<br /><br />"; }
 
@@ -980,14 +980,13 @@
       }
       else
       {
-        rawNum = typeof val === "number" ? val : parseFloat( val + "" );
-        dispVal = rawNum;
+        rawNum = typeof val === "number" ? val : parseFloat( val + "" ); dispVal = rawNum;
       }
 
       var n = new Number( rawNum );
       n.dispVal = dispVal;
 
-      while ( n != 0 && n.length < 25 )
+      while ( n != 0 && n.length < 12 )
       {
         n = n.split(
           hasA ? aParts[ Math.min( n.length, aParts.length - 1 ) ] : NaN,
@@ -1104,7 +1103,8 @@
       }
 
       var genTarget = isVect ? ("[" + origVec + "]") : n.r[0];
-      out.innerHTML += "Note that a generalized form lets us express complex ratios as clean sequences instead of chaotic parts. Would you like to explore the generalized expansion form? <input type='button' value='Show info' onclick=\"genExpansion(splitByParts(" + genTarget + ",[2, 3, 4]),true);\" /><br /><br /><hr />";
+      out.innerHTML += "Standard reciprocal parts can look chaotic, especially for numbers like <b>PI = 3.14159...</b> or higher-dimensional vectors. The <b>generalized expansion form</b> reveals their hidden order as clean, predictable sequences along the dimensional grid. <input type='button' value='Explore Generalized Form' onclick=\"genExpansion(splitByParts(" + genTarget + ",[2, 3, 4]),true);\" /><br /><br /><hr />";
+
 
       document.getElementById("y").scrollIntoView();
     }
@@ -1156,16 +1156,17 @@
         out.innerHTML = "<div id='y' style='width:100%;height:48px;'></div><table border='1' style='position:fixed;top:0px;width:100%;'>" +
         "<tr><td><center>Value or Vector</center></td><td rowspan='2' style='width:100%;'><input style='width:100%;height:3em;' type='button' value='calc' onclick='genInput();' /></td></tr>" +
         "<tr><td><input type='text' value='" + n.dispVal + "' id='iv' onclick='this.select();' /></td></tr></table>" +
-        "<h1>Generalized form.</h1>" +
-        "In the generalized expansion form, we stop dividing our value into one to find the next part. Instead, we pick the scale values (B) we wish to divide by.<br /><br />" +
-        "For example, dividing into 2 instead of 1 makes all parts twice as large, and dividing into 3 instead of 1 makes all parts three times as large.<br /><br />" +
-        "Although simple, this lets us turn complex numbers into clean, repeatable patterns. Every vector ratio lines up directly on the main dimensional spine (where B is 1D higher than A, with A = dim - 1 and B = dim), while numbers like PI and e sit off-spine in the spaces between vectors.<br /><br />" +
-        "The tool below lets you pick what you want to divide by.<br /><br />" +
+        "<h1>Generalized Form</h1>" +
+        "In the generalized expansion form, we stop always dividing into 1 to find the next part. Instead, we pick our own scale values (<b>B</b>) to divide into.<br /><br />" +
+        "For example, dividing into <b>2</b> instead of <b>1</b> makes the next part twice as large, and dividing into <b>3</b> makes it three times as large.<br /><br />" +
+        "Although simple, this lets us turn chaotic parts into clean, repeatable patterns. Every vector ratio lines up on the main dimensional spine (where <b>B</b> is 1D higher than <b>A</b>, with A = dim - 1 and B = dim), while numbers like <b>PI</b> and <b>e</b> sit off-spine in the spaces between vectors.<br /><br />" +
+        "Enter a single scale number or a comma-separated list (such as <b>2, 3, 4</b>) below to see how it shapes the parts:<br /><br />" +
         "<table border='1' style='position:sticky;left:0px;top:48px;width:100%;scroll-margin-top:48px;'><tr><td><center>Scale (B)</center></td><td rowspan='2' style='width:100%;'>" +
         "<input style='width:50%;height:3em;' type='button' value='Use input' onclick='genInput();' /><input style='width:50%;height:3em;' type='button' value='Random Input' onclick='genInput(true);' /></td></tr>" +
         "<tr><td><input type='text' value='" + n.b + "' id='bD' /></td></tr></table><br /><div id='out'></div>" +
-        "<div id='dimGrid'>Explore the Dimensional Grid: On-Spine Vectors vs. Off-Spine Transcendentals (e &amp; PI) <input type='button' value='Show Info' onclick='explainNthDimGen();' /></div>" +
-        "<br /><br /><hr />Go back to the vector expansion tool <input type='button' value='back' onclick='out = document.getElementsByClassName(\"page\")[0]; out.innerHTML = splitWorkData; document.getElementById(\"iv\").value = splitWorkState.iv; curPartN = splitWorkState.partN; curAddN = splitWorkState.addN; curFractN = splitWorkState.fractN; document.getElementById(\"y\").scrollIntoView();' /><hr /><br />";
+        "<div id='dimGrid'>Explore the Dimensional Grid: On-Spine Vectors vs. Off-Spine Transcendentals (e &amp; PI) <input type='button' value='Explore Dimensional Grid' onclick='explainNthDimGen();' /></div>" +
+        "<br /><br /><hr />Go back to the vector expansion tool <input type='button' value='Back' onclick='out = document.getElementsByClassName(\"page\")[0]; out.innerHTML = splitWorkData; document.getElementById(\"iv\").value = splitWorkState.iv; curPartN = splitWorkState.partN; curAddN = splitWorkState.addN; curFractN = splitWorkState.fractN; document.getElementById(\"y\").scrollIntoView();' /><hr /><br />";
+
       }
       else
       {
@@ -1186,9 +1187,9 @@
 
       out.innerHTML += "<div id='fRev'>" + addPartsFract( n, 3 ) + "</div><br />";
 
-      out.innerHTML += "When A and B (Scale) follow simple patterns per step, adding them up builds a calculable fraction series that gets closer to the target number with every part. This also works in reverse&mdash;any fraction series can be folded back into generalized form, as proven with PI under <b>Explore the Dimensional Grid</b> below.<br /><br />";
+      out.innerHTML += "When A and B (Scale) follow simple patterns per step, adding them up builds a calculable fraction series that gets closer to the target number with every part. This also works in reverse&mdash;any fraction series can be folded back into generalized form finding A and B, as proven with PI under <b>Explore the Dimensional Grid</b> below.<br /><br />";
 
-      out.innerHTML += "Both vector ratios and transcendental numbers (like PI and e) can be written as generalized expansions and fraction series&mdash;the only difference is that transcendentals have no exact vector ratio.<br /><br />";
+      out.innerHTML += "Both vector ratios and transcendental numbers (like PI and e) can be written as generalized expansions in A by B and as fraction series&mdash;the only difference is that transcendentals have no exact vector ratio. They take a few extra steps to fold back into series from vector.<br /><br />";
 
       document.getElementById( "y" ).scrollIntoView();
     }
@@ -1320,7 +1321,7 @@
 
       out.innerHTML += "This proves why the alternating series collapses directly into <b>A = 3 : 6, 6, 6, 6... (0D)</b> and <b>B = 1 : 9, 25, 49, 81... (2D odd squares)</b>.<br /><br />";
 
-      out.innerHTML += "Not all generalized expansions can be paired into alternating subtractions, which is why the generalized form is the most complete representation&mdash;covering algebraic roots, trigonometric functions (sine and cosine), Taylor series, and off-spine transcendentals alike.<br /><br />";
+      out.innerHTML += "Not all generalized expansions can be paired into alternating subtractions, which is why the generalized form in A by B parts is the most complete representation&mdash;covering algebraic roots, trigonometric functions (sine and cosine), Taylor series, and off-spine transcendentals alike.<br /><br />";
 
       out.innerHTML += "To see how this Pascal pyramid solves multidimensional data and sequences, visit the <a target='_blank' href='https://recoskie.github.io/AI-Matrix/docs/Matrix%20Structure.html#dims'>matrix multidimensional data analyzer</a>, or explore more expansions in <a target='_blank' href='https://recoskie.github.io/Fl64/'>FL64</a>.";
     }
@@ -1619,19 +1620,19 @@
     <div id="out">
       <h1>Introduction</h1>
 
-      The new vector ratio data type is a new addition to FL64.<br /><br />
+      The vector ratio data type is a new addition to FL64.<br /><br />
 
       Generally, we are just expressing a growing whole-number sequence whose pattern is <b>12345678_(X+1)...</b> (such as <b>1, 12, 123, 1234...</b>), where each next step appends one more digit to the end.<br /><br />
 
-      When we express that same sequence as a decimal like <b>0.123456</b>, we know it will only keep extending as each next digit is added by one preventing the digits from ever repeating and making it impossible to express the exact value as a single finite decimal.<br /><br />
+      When we write that same sequence as a decimal like <b>0.123456...</b>, it keeps extending as each next digit increases by one preventing the digits from ever repeating and making it impossible to write the exact value as a single finite decimal.<br /><br />
 
-      A value like <b>0.12345</b> can be expressed as a set of fractions that approach the value: <b>1&divide;10 = 0.1</b>, <b>12&divide;100 = 0.12</b>, and <b>123&divide;1000 = 0.123</b>. In this way, we can convert both sides of the fraction into a growing, changing pattern functioning as a tool to express number sequences hidden between the decimals that cannot be seen by our eyes alone. We say this ratio is raised to the 10th (or 10D ratio) since 1&times;10 = 10, 10&times;10 = 100, 100&times;10 = 1000; the sequence scales by 10 each time on both sides while we add one to the (X+1) numerator.<br /><br />
+      Instead, a value like <b>0.12345...</b> can be expressed as a set of fractions that approach the value: <b>1&divide;10 = 0.1</b>, <b>12&divide;100 = 0.12</b>, and <b>123&divide;1000 = 0.123</b>. In this way, both sides of the fraction turn into a growing pattern that reveals sequences hidden between the decimals that cannot be seen by our eyes alone. We say this ratio is raised to the 10th (or 10D ratio) because 1&times;10 = 10, 10&times;10 = 100, and 100&times;10 = 1000; the sequence scales by 10 each time on both sides while adding the next (X+1) digit to the numerator.<br /><br />
 
-      Some values have no visible pattern in their digits, yet they grow sequentially the same way, progressing with a slight expanding change that cannot be found just by looking at the digits such as the ratio <b>3.1415926535...</b>, which we call <b>PI</b>.<br /><br />
+      Some values have no visible pattern in their digits, yet they grow sequentially the same way progressing with a slight expanding change that cannot be seen just by looking at the digits, such as the ratio <b>3.1415926535...</b>, which we call <b>PI</b>.<br /><br />
 
-      We refer to these complex number pattern expansions as irrational and transcendental numbers. Unraveling complex values takes a lot of work when the expanding ratio down the number's digits is hidden.<br /><br />
+      We refer to these endless number expansions as irrational and transcendental numbers. Unraveling them takes work when the expanding ratio down the digits is hidden and does not scale evenly by 10 so we can't see the pieces directly with our eyes.<br /><br />
 
-      Originally, finding the hidden pattern behind a number meant doing pages of complicated math. For example, if you draw a line from corner to corner across a simple square, that line (&radic;2) will never line up neatly with a whole number on a ruler you have to measure the leftover gap by fitting smaller and smaller squares inside computing PI. Or, to measure the outside edge of a circle (PI), people had to trace around it using shorter and shorter straight ruler lines to find its fractional expansion between the decimals.<br />
+      <small><i><b>Historical Note &mdash; How these patterns were originally found:</b> Before fast vector algorithms, finding the hidden pattern behind a number meant pages of complicated math. Take two simple shapes: a square and a circle. If you draw a line from corner to corner across a square, that line (&radic;2) never lines up neatly with a whole number on a ruler and gets longer as the square grows. The outside edge of a circle works the same way&mdash;as you make the circle wider, that distance grows in a never-ending sequence of decimals: 3.1415926535... (&pi;). For centuries, the simplest way to find &pi; was to fit a circle inside a square and measure the leftover corner gaps using smaller and smaller squares touching the curve&mdash;or to trace around the circle's edge using shorter and shorter straight ruler lines to narrow down the scaling fraction sequence between the decimals.</i></small><br /><br />
 
       <h1>Using this tool</h1>
 
